@@ -1,0 +1,59 @@
+# カウントダウンタイマー 設計書
+
+この文書は、カウントダウンタイマーの設計・構成の「正」である。機能の振る舞いについては [spec.md](spec.md)、開発のルールと手順については [AGENTS.md](../AGENTS.md) と [docs/skills/](skills/) を参照。
+
+## 1. 全体構成
+
+- シングルページアプリケーション（SPA）。ビルド成果物は静的ファイルのみで、GitHub Pages（`/countdown-timer/`）から配信される。バックエンドはない
+- React + Vite + TypeScript。UIは Mantine。独自CSSは持たない
+- 保存するのはカウントダウン一覧のみで、localStorage に置く。外部サービスとの通信は行わない
+- PWA対応（vite-plugin-pwa、自動更新）
+
+| ファイル                           | 主な公開物                                                                                                   | 役割                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `src/domain/types.ts`              | `Countdown` / `RemainingTime`                                                                                | データの形の定義                                                                   |
+| `src/domain/logic.ts`              | `remainingTime` / `formatRemaining` / `sortCountdowns` / `addCountdown` / `removeCountdown` / `formatTarget` | 残り時間の計算・整形、並び替え、追加・削除。すべて純粋関数で、現在時刻は引数で渡す |
+| `src/domain/storage.ts`            | `loadCountdowns` / `saveCountdowns` / `parseCountdowns`                                                      | localStorage への保存・読み込みと、壊れたデータの防御                              |
+| `src/components/CountdownForm.tsx` | `CountdownForm`                                                                                              | タイトルと目標日時の入力、検証、追加の通知                                         |
+| `src/components/CountdownCard.tsx` | `CountdownCard`                                                                                              | 1件分の表示（残り時間・終了・目標日時・削除）                                      |
+| `src/App.tsx`                      | `App` コンポーネント                                                                                         | 組み立て専用。一覧の状態、1秒ごとの現在時刻更新、保存の同期                        |
+| `src/main.tsx`                     | —                                                                                                            | エントリポイント                                                                   |
+
+## 2. 状態と更新
+
+- カウントダウン一覧は React の state で持ち、初期値は localStorage から読み込む
+- 現在時刻 `now` を state で持ち、`setInterval` で1秒ごとに更新する。残り時間の表示はこの `now` から純粋関数で導出する
+- 一覧が変わるたびに localStorage へ保存する（`useEffect`）
+- 並び順は表示時に `sortCountdowns` で導出し、保存データ自体の順序は登録順のままにする
+
+## 3. 残り時間の計算
+
+- `remainingTime(targetAt, now)` が日・時・分・秒に分解する。1秒未満は切り上げ、期限ちょうど・超過は `finished` とする
+- 表示文字列は `formatRemaining` が作る。終了時は「終了」
+- 目標日時の表示は `Intl.DateTimeFormat('ja-JP')` で整形する
+
+## 4. 保存スキーマ
+
+- キーは `countdown-timer-items`、形式は `{ version: 1, items: [...] }`（`SCHEMA_VERSION = 1`）
+- 読み込みは防御的に行う。壊れたJSON・未知のバージョンは空配列、不正な要素（型違い・空タイトル・非有限の日時）は除いて読み込む
+- スキーマを変えるときは AGENTS.md の「スキーマ変更の作法」に従い、旧形式からの移行とテストを入れる
+
+## 5. テスト
+
+- ロジック（残り時間・並び替え・追加削除）と保存（読み書き・壊れたデータ）は純粋関数として単体テストする
+- 画面は React Testing Library で、追加・削除・復元・終了表示・検証エラーを確認する
+- カバレッジ閾値は全項目90%。E2E（Playwright）は追加→再読み込みで復元→削除の流れを確認する
+
+## 6. 配信・CI・リリース
+
+- デプロイは GitHub Actions から gh-pages ブランチへ（deploy.yml）。PRプレビューも gh-pages 方式前提（preview.yml）
+- CI（ci.yml）は型チェック・Lint・カバレッジ付きテスト・ビルド・E2E・npm audit。CodeQL は別ワークフロー
+- バージョン管理と CHANGELOG は release-please。リリースPRのマージ条件は AGENTS.md の「リリース方針」を参照
+- 死活監視（uptime.yml）の対象は公開サイト1つ: カウントダウンタイマー（https://kitta81.github.io/countdown-timer/）
+- メトリクス履歴は metrics ブランチに記録し、README のカバレッジバッジに使う
+
+## 7. バックエンド・エラー監視を使わない判断
+
+- テンプレート元（todo-app）には Supabase 同期と Sentry があるが、このアプリは端末内だけで完結する小さな道具のため、どちらも外した
+- 環境変数は不要（`.env.example` 参照）。deploy.yml でも環境変数を渡さない
+- 将来必要になったら、ユーザーの判断を仰いでから導入する

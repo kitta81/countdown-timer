@@ -1,0 +1,55 @@
+import type { Countdown, RemainingTime } from './types';
+
+const SECOND_MS = 1000;
+const MINUTE_MS = 60 * SECOND_MS;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+
+// 目標日時までの残り時間を分解する。1秒未満の端数は切り上げ、
+// 期限ちょうど・超過は finished とする。
+export function remainingTime(targetAt: number, now: number): RemainingTime {
+  const diff = targetAt - now;
+  if (diff <= 0) {
+    return { finished: true, days: 0, hours: 0, minutes: 0, seconds: 0 };
+  }
+  const totalSeconds = Math.ceil(diff / SECOND_MS);
+  const days = Math.floor((totalSeconds * SECOND_MS) / DAY_MS);
+  const hours = Math.floor(((totalSeconds * SECOND_MS) % DAY_MS) / HOUR_MS);
+  const minutes = Math.floor(((totalSeconds * SECOND_MS) % HOUR_MS) / MINUTE_MS);
+  const seconds = totalSeconds % 60;
+  return { finished: false, days, hours, minutes, seconds };
+}
+
+export function formatRemaining(remaining: RemainingTime): string {
+  if (remaining.finished) return '終了';
+  return `あと${remaining.days}日 ${remaining.hours}時間 ${remaining.minutes}分 ${remaining.seconds}秒`;
+}
+
+// 期限の近い順に並べ、終了したものは後ろに置く。元の配列は変更しない。
+export function sortCountdowns(items: Countdown[], now: number): Countdown[] {
+  return [...items].sort((a, b) => {
+    const aFinished = a.targetAt <= now;
+    const bFinished = b.targetAt <= now;
+    if (aFinished !== bFinished) return aFinished ? 1 : -1;
+    return a.targetAt - b.targetAt;
+  });
+}
+
+export function addCountdown(items: Countdown[], item: Countdown): Countdown[] {
+  return [...items, { ...item, title: item.title.trim() }];
+}
+
+export function removeCountdown(items: Countdown[], id: string): Countdown[] {
+  return items.filter((item) => item.id !== id);
+}
+
+export function formatTarget(targetAt: number): string {
+  return new Intl.DateTimeFormat('ja-JP', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date(targetAt));
+}

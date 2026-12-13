@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import {
+  addCountdown,
+  formatRemaining,
+  formatTarget,
+  remainingTime,
+  removeCountdown,
+  sortCountdowns,
+} from './logic';
+import type { Countdown } from './types';
+
+const item = (id: string, targetAt: number, title = id): Countdown => ({
+  id,
+  title,
+  targetAt,
+});
+
+describe('remainingTime', () => {
+  it('残り時間を日・時・分・秒に分解する', () => {
+    const now = Date.UTC(2026, 0, 1, 0, 0, 0);
+    const target = now + ((2 * 24 + 3) * 3600 + 4 * 60 + 5) * 1000;
+    expect(remainingTime(target, now)).toEqual({
+      finished: false,
+      days: 2,
+      hours: 3,
+      minutes: 4,
+      seconds: 5,
+    });
+  });
+
+  it('1秒未満の端数は切り上げる', () => {
+    expect(remainingTime(1500, 1000)).toEqual({
+      finished: false,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 1,
+    });
+  });
+
+  it('ちょうど期限・期限超過は終了として扱う', () => {
+    expect(remainingTime(1000, 1000).finished).toBe(true);
+    expect(remainingTime(999, 1000)).toEqual({
+      finished: true,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+    });
+  });
+});
+
+describe('formatRemaining', () => {
+  it('「あと○日 ○時間 ○分 ○秒」の形で表示する', () => {
+    expect(formatRemaining({ finished: false, days: 2, hours: 3, minutes: 4, seconds: 5 })).toBe(
+      'あと2日 3時間 4分 5秒',
+    );
+  });
+
+  it('終了時は「終了」と表示する', () => {
+    expect(formatRemaining({ finished: true, days: 0, hours: 0, minutes: 0, seconds: 0 })).toBe(
+      '終了',
+    );
+  });
+});
+
+describe('sortCountdowns', () => {
+  it('期限の近い順に並べ、終了したものは後ろに置く', () => {
+    const now = 10_000;
+    const items = [item('past', 5_000), item('far', 90_000), item('near', 20_000)];
+    expect(sortCountdowns(items, now).map((i) => i.id)).toEqual(['near', 'far', 'past']);
+    expect(items.map((i) => i.id)).toEqual(['past', 'far', 'near']);
+  });
+
+  it('終了同士・未終了同士は期限順を保つ', () => {
+    const items = [item('b', 2_000), item('a', 1_000), item('d', 9_000), item('c', 8_000)];
+    expect(sortCountdowns(items, 5_000).map((i) => i.id)).toEqual(['c', 'd', 'a', 'b']);
+  });
+});
+
+describe('addCountdown / removeCountdown', () => {
+  it('タイトルを整えて追加し、元の配列を変更しない', () => {
+    const items = [item('a', 1_000)];
+    const next = addCountdown(items, item('b', 2_000, '  発売日  '));
+    expect(next).toEqual([item('a', 1_000), item('b', 2_000, '発売日')]);
+    expect(items).toHaveLength(1);
+  });
+
+  it('指定したIDだけを削除する', () => {
+    const items = [item('a', 1_000), item('b', 2_000)];
+    expect(removeCountdown(items, 'a')).toEqual([item('b', 2_000)]);
+    expect(removeCountdown(items, 'missing')).toEqual(items);
+  });
+});
+
+describe('formatTarget', () => {
+  it('目標日時を日本語で表示する', () => {
+    const target = new Date(2026, 11, 31, 23, 59).getTime();
+    expect(formatTarget(target)).toContain('2026年12月31日');
+    expect(formatTarget(target)).toContain('23:59');
+  });
+});
