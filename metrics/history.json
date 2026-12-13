@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "date": "2026-12-13T22:36:17Z",
+    "sha": "63065440726cb61d09b4e8556cef730cedc49e6f",
+    "tests": 60,
+    "coverage": {
+      "statements": 98.8,
+      "branches": 97.6,
+      "functions": 96.7,
+      "lines": 100
+    },
+    "source": "ci"
+  }
+]
