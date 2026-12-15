@@ -6,6 +6,7 @@ import {
   remainingTime,
   removeCountdown,
   sortCountdowns,
+  urgencyLevel,
 } from './logic';
 import type { Countdown } from './types';
 
@@ -90,6 +91,32 @@ describe('addCountdown / removeCountdown', () => {
     const items = [item('a', 1_000), item('b', 2_000)];
     expect(removeCountdown(items, 'a')).toEqual([item('b', 2_000)]);
     expect(removeCountdown(items, 'missing')).toEqual(items);
+  });
+});
+
+describe('urgencyLevel', () => {
+  const now = Date.UTC(2026, 0, 1, 0, 0, 0);
+  const HOUR = 3600 * 1000;
+
+  it('残り1時間以内は imminent（ちょうど1時間を含む）', () => {
+    expect(urgencyLevel(now + 30 * 60 * 1000, now)).toBe('imminent');
+    expect(urgencyLevel(now + HOUR, now)).toBe('imminent');
+  });
+
+  it('残り1時間超〜24時間以内は soon（ちょうど24時間を含む）', () => {
+    expect(urgencyLevel(now + HOUR + 1, now)).toBe('soon');
+    expect(urgencyLevel(now + 12 * HOUR, now)).toBe('soon');
+    expect(urgencyLevel(now + 24 * HOUR, now)).toBe('soon');
+  });
+
+  it('残り24時間超は normal', () => {
+    expect(urgencyLevel(now + 24 * HOUR + 1, now)).toBe('normal');
+    expect(urgencyLevel(now + 7 * 24 * HOUR, now)).toBe('normal');
+  });
+
+  it('期限ちょうど・期限超過は finished', () => {
+    expect(urgencyLevel(now, now)).toBe('finished');
+    expect(urgencyLevel(now - 1, now)).toBe('finished');
   });
 });
 

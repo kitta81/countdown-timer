@@ -1,4 +1,4 @@
-import type { Countdown, RemainingTime } from './types';
+import type { Countdown, RemainingTime, UrgencyLevel } from './types';
 
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
@@ -23,6 +23,15 @@ export function remainingTime(targetAt: number, now: number): RemainingTime {
 export function formatRemaining(remaining: RemainingTime): string {
   if (remaining.finished) return '終了';
   return `あと${remaining.days}日 ${remaining.hours}時間 ${remaining.minutes}分 ${remaining.seconds}秒`;
+}
+
+// 期限の近さを段階で返す。閾値は「以内」（ちょうどを含む）で判定する。
+export function urgencyLevel(targetAt: number, now: number): UrgencyLevel {
+  const diff = targetAt - now;
+  if (diff <= 0) return 'finished';
+  if (diff <= HOUR_MS) return 'imminent';
+  if (diff <= DAY_MS) return 'soon';
+  return 'normal';
 }
 
 // 期限の近い順に並べ、終了したものは後ろに置く。元の配列は変更しない。

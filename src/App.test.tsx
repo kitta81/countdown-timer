@@ -32,6 +32,22 @@ describe('App', () => {
     expect(screen.getAllByText('終了').length).toBeGreaterThan(0);
   });
 
+  it('期限が近い項目には強調バッジを表示する', () => {
+    const now = Date.now();
+    seed([
+      { id: 'imminent', title: 'まもなくの予定', targetAt: now + 30 * 60 * 1000 },
+      { id: 'soon', title: '今日の予定', targetAt: now + 12 * 3600 * 1000 },
+      { id: 'far', title: '来週の予定', targetAt: now + 7 * 24 * 3600 * 1000 },
+      { id: 'past', title: '過ぎた予定', targetAt: now - 60_000 },
+    ]);
+    render(<App />);
+    expect(screen.getByText('まもなく')).toBeInTheDocument();
+    expect(screen.getByText('24時間以内')).toBeInTheDocument();
+    // 遠い予定と終了した予定には強調バッジを付けない
+    expect(screen.getAllByText('まもなく')).toHaveLength(1);
+    expect(screen.getAllByText('24時間以内')).toHaveLength(1);
+  });
+
   it('フォームから追加でき、localStorageに保存される', async () => {
     const user = userEvent.setup();
     render(<App />);

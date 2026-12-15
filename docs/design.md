@@ -9,15 +9,15 @@
 - 保存するのはカウントダウン一覧のみで、localStorage に置く。外部サービスとの通信は行わない
 - PWA対応（vite-plugin-pwa、自動更新）
 
-| ファイル                           | 主な公開物                                                                                                   | 役割                                                                               |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `src/domain/types.ts`              | `Countdown` / `RemainingTime`                                                                                | データの形の定義                                                                   |
-| `src/domain/logic.ts`              | `remainingTime` / `formatRemaining` / `sortCountdowns` / `addCountdown` / `removeCountdown` / `formatTarget` | 残り時間の計算・整形、並び替え、追加・削除。すべて純粋関数で、現在時刻は引数で渡す |
-| `src/domain/storage.ts`            | `loadCountdowns` / `saveCountdowns` / `parseCountdowns`                                                      | localStorage への保存・読み込みと、壊れたデータの防御                              |
-| `src/components/CountdownForm.tsx` | `CountdownForm`                                                                                              | タイトルと目標日時の入力、検証、追加の通知                                         |
-| `src/components/CountdownCard.tsx` | `CountdownCard`                                                                                              | 1件分の表示（残り時間・終了・目標日時・削除）                                      |
-| `src/App.tsx`                      | `App` コンポーネント                                                                                         | 組み立て専用。一覧の状態、1秒ごとの現在時刻更新、保存の同期                        |
-| `src/main.tsx`                     | —                                                                                                            | エントリポイント                                                                   |
+| ファイル                           | 主な公開物                                                                                                                    | 役割                                                                                                 |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `src/domain/types.ts`              | `Countdown` / `RemainingTime` / `UrgencyLevel`                                                                                | データの形の定義                                                                                     |
+| `src/domain/logic.ts`              | `remainingTime` / `formatRemaining` / `urgencyLevel` / `sortCountdowns` / `addCountdown` / `removeCountdown` / `formatTarget` | 残り時間の計算・整形、期限の近さの判定、並び替え、追加・削除。すべて純粋関数で、現在時刻は引数で渡す |
+| `src/domain/storage.ts`            | `loadCountdowns` / `saveCountdowns` / `parseCountdowns`                                                                       | localStorage への保存・読み込みと、壊れたデータの防御                                                |
+| `src/components/CountdownForm.tsx` | `CountdownForm`                                                                                                               | タイトルと目標日時の入力、検証、追加の通知                                                           |
+| `src/components/CountdownCard.tsx` | `CountdownCard`                                                                                                               | 1件分の表示（残り時間・終了・目標日時・削除）                                                        |
+| `src/App.tsx`                      | `App` コンポーネント                                                                                                          | 組み立て専用。一覧の状態、1秒ごとの現在時刻更新、保存の同期                                          |
+| `src/main.tsx`                     | —                                                                                                                             | エントリポイント                                                                                     |
 
 ## 2. 状態と更新
 
@@ -30,6 +30,7 @@
 
 - `remainingTime(targetAt, now)` が日・時・分・秒に分解する。1秒未満は切り上げ、期限ちょうど・超過は `finished` とする
 - 表示文字列は `formatRemaining` が作る。終了時は「終了」
+- 期限の近さは `urgencyLevel(targetAt, now)` が段階（`finished` / `imminent`: 残り1時間以内 / `soon`: 残り24時間以内 / `normal`）で返す。閾値は「以内」（ちょうどを含む）。`CountdownCard` は段階に応じてバッジ（「まもなく」/「24時間以内」）とカード枠・残り時間の色を変える。色は Mantine のテーマ変数（`--mantine-color-red-6` / `--mantine-color-orange-6`）を使い、ダークモードでも破綻しないようにする
 - 目標日時の表示は `Intl.DateTimeFormat('ja-JP')` で整形する
 
 ## 4. 保存スキーマ
