@@ -13,3 +13,7 @@ export interface RemainingTime {
   minutes: number;
   seconds: number;
 }
+
+// 期限の近さの段階。強調表示の判定に使う。
+// finished: 期限到達 / imminent: 残り1時間以内 / soon: 残り24時間以内 / normal: それ以外
+export type UrgencyLevel = 'finished' | 'imminent' | 'soon' | 'normal';

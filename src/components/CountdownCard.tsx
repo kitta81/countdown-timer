@@ -1,6 +1,6 @@
 import { Badge, Button, Card, Group, Stack, Text, Title } from '@mantine/core';
-import { formatRemaining, formatTarget, remainingTime } from '../domain/logic';
-import type { Countdown } from '../domain/types';
+import { formatRemaining, formatTarget, remainingTime, urgencyLevel } from '../domain/logic';
+import type { Countdown, UrgencyLevel } from '../domain/types';
 
 interface Props {
   item: Countdown;
@@ -8,16 +8,31 @@ interface Props {
   onRemove: (id: string) => void;
 }
 
+// 期限の近さに応じた強調。normal / finished は強調しない。
+const URGENCY_STYLE: Partial<
+  Record<UrgencyLevel, { badge: string; color: string; borderColor: string }>
+> = {
+  imminent: { badge: 'まもなく', color: 'red', borderColor: 'var(--mantine-color-red-6)' },
+  soon: { badge: '24時間以内', color: 'orange', borderColor: 'var(--mantine-color-orange-6)' },
+};
+
 export function CountdownCard({ item, now, onRemove }: Props) {
   const remaining = remainingTime(item.targetAt, now);
+  const urgency = URGENCY_STYLE[urgencyLevel(item.targetAt, now)];
   return (
-    <Card withBorder padding="lg" radius="md">
+    <Card
+      withBorder
+      padding="lg"
+      radius="md"
+      style={urgency ? { borderColor: urgency.borderColor } : undefined}
+    >
       <Stack gap="xs">
         <Group justify="space-between" align="flex-start">
           <Title order={3}>{item.title}</Title>
           {remaining.finished && <Badge color="gray">終了</Badge>}
+          {urgency && <Badge color={urgency.color}>{urgency.badge}</Badge>}
         </Group>
-        <Text size="xl" fw={700} aria-live="off">
+        <Text size="xl" fw={700} c={urgency?.color} aria-live="off">
           {formatRemaining(remaining)}
         </Text>
         <Group justify="space-between" align="center">
