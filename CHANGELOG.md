@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.3.0...countdown-timer-v0.4.0) (2026-12-16)
+
+
+### 新機能
+
+* 終了した項目を一括削除できるようにする ([#9](https://github.com/kitta81/countdown-timer/issues/9)) ([4e2c3b8](https://github.com/kitta81/countdown-timer/commit/4e2c3b89edd76997f1d929a9a23c940a34db7f2c)), refs [#8](https://github.com/kitta81/countdown-timer/issues/8)
+
 ## [0.3.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.2.0...countdown-timer-v0.3.0) (2026-12-15)
 
 
