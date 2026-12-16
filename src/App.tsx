@@ -56,6 +56,7 @@ export default function App() {
               size="sm"
               disabled={finishedCount === 0}
               onClick={handleRemoveFinished}
+              aria-label={`終了した項目を一括削除${finishedCount > 0 ? `、${finishedCount}件` : ''}`}
             >
               終了した項目を一括削除{finishedCount > 0 ? `（${finishedCount}件）` : ''}
             </Button>

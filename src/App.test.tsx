@@ -81,7 +81,7 @@ describe('App', () => {
       { id: 'past2', title: '終わった予定2', targetAt: now - 60_000 },
     ]);
     render(<App />);
-    const button = screen.getByRole('button', { name: /終了した項目を一括削除/ });
+    const button = screen.getByRole('button', { name: '終了した項目を一括削除、2件' });
     expect(button).toBeEnabled();
     await user.click(button);
     expect(screen.queryByText('終わった予定1')).not.toBeInTheDocument();
@@ -97,12 +97,12 @@ describe('App', () => {
   it('終了した項目がないときは一括削除ボタンが無効化されている', () => {
     seed([{ id: 'future', title: '発売日', targetAt: Date.now() + 86_400_000 }]);
     render(<App />);
-    expect(screen.getByRole('button', { name: /終了した項目を一括削除/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '終了した項目を一括削除' })).toBeDisabled();
   });
 
   it('項目が0件のときも一括削除ボタンが無効化されている', () => {
     render(<App />);
-    expect(screen.getByRole('button', { name: /終了した項目を一括削除/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '終了した項目を一括削除' })).toBeDisabled();
   });
 
   it('削除ボタンでカウントダウンを消せる', async () => {
