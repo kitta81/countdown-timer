@@ -1,8 +1,13 @@
-import { Container, MantineProvider, Stack, Text, Title } from '@mantine/core';
+import { Button, Container, Group, MantineProvider, Stack, Text, Title } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { CountdownCard } from './components/CountdownCard';
 import { CountdownForm } from './components/CountdownForm';
-import { addCountdown, removeCountdown, sortCountdowns } from './domain/logic';
+import {
+  addCountdown,
+  removeCountdown,
+  removeFinishedCountdowns,
+  sortCountdowns,
+} from './domain/logic';
 import { loadCountdowns, saveCountdowns } from './domain/storage';
 import type { Countdown } from './domain/types';
 
@@ -28,6 +33,11 @@ export default function App() {
     setItems((prev) => removeCountdown(prev, id));
   };
 
+  const handleRemoveFinished = () => {
+    setItems((prev) => removeFinishedCountdowns(prev, now));
+  };
+
+  const finishedCount = items.filter((item) => item.targetAt <= now).length;
   const sorted = sortCountdowns(items, now);
 
   return (
@@ -39,6 +49,17 @@ export default function App() {
             <Text c="dimmed">目標日時までの残り時間をリアルタイムで表示します。</Text>
           </div>
           <CountdownForm onAdd={handleAdd} />
+          <Group justify="flex-end">
+            <Button
+              variant="outline"
+              color="red"
+              size="sm"
+              disabled={finishedCount === 0}
+              onClick={handleRemoveFinished}
+            >
+              終了した項目を一括削除{finishedCount > 0 ? `（${finishedCount}件）` : ''}
+            </Button>
+          </Group>
           {sorted.length === 0 ? (
             <Text c="dimmed">
               カウントダウンはまだありません。上のフォームから追加してください。

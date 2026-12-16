@@ -52,6 +52,11 @@ export function removeCountdown(items: Countdown[], id: string): Countdown[] {
   return items.filter((item) => item.id !== id);
 }
 
+// 期限ちょうど・期限超過の項目をすべて取り除く。元の配列は変更しない。
+export function removeFinishedCountdowns(items: Countdown[], now: number): Countdown[] {
+  return items.filter((item) => item.targetAt > now);
+}
+
 export function formatTarget(targetAt: number): string {
   return new Intl.DateTimeFormat('ja-JP', {
     year: 'numeric',
