@@ -5,6 +5,7 @@ import {
   formatTarget,
   remainingTime,
   removeCountdown,
+  removeFinishedCountdowns,
   sortCountdowns,
   urgencyLevel,
 } from './logic';
@@ -91,6 +92,18 @@ describe('addCountdown / removeCountdown', () => {
     const items = [item('a', 1_000), item('b', 2_000)];
     expect(removeCountdown(items, 'a')).toEqual([item('b', 2_000)]);
     expect(removeCountdown(items, 'missing')).toEqual(items);
+  });
+
+  it('期限ちょうど・期限超過の項目だけを一括削除し、元の配列を変更しない', () => {
+    const items = [item('past', 9_999), item('exact', 10_000), item('future', 10_001)];
+    expect(removeFinishedCountdowns(items, 10_000)).toEqual([item('future', 10_001)]);
+    expect(items).toHaveLength(3);
+  });
+
+  it('終了した項目がないときは全件残す', () => {
+    const items = [item('a', 20_000), item('b', 30_000)];
+    expect(removeFinishedCountdowns(items, 10_000)).toEqual(items);
+    expect(removeFinishedCountdowns([], 10_000)).toEqual([]);
   });
 });
 
