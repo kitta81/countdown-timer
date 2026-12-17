@@ -67,3 +67,9 @@ export function formatTarget(targetAt: number): string {
     hour12: false,
   }).format(new Date(targetAt));
 }
+
+// コピー用テキスト。タイトル・残り時間（終了時は「終了」）・目標日時を含む
+export function formatCopyText(item: Countdown, now: number): string {
+  const remaining = formatRemaining(remainingTime(item.targetAt, now));
+  return `${item.title}: ${remaining}（目標: ${formatTarget(item.targetAt)}）`;
+}

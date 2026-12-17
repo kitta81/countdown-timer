@@ -1,5 +1,12 @@
 import { Badge, Button, Card, Group, Stack, Text, Title } from '@mantine/core';
-import { formatRemaining, formatTarget, remainingTime, urgencyLevel } from '../domain/logic';
+import { useClipboard } from '@mantine/hooks';
+import {
+  formatCopyText,
+  formatRemaining,
+  formatTarget,
+  remainingTime,
+  urgencyLevel,
+} from '../domain/logic';
 import type { Countdown, UrgencyLevel } from '../domain/types';
 
 interface Props {
@@ -19,6 +26,7 @@ const URGENCY_STYLE: Partial<
 export function CountdownCard({ item, now, onRemove }: Props) {
   const remaining = remainingTime(item.targetAt, now);
   const urgency = URGENCY_STYLE[urgencyLevel(item.targetAt, now)];
+  const clipboard = useClipboard();
   return (
     <Card
       withBorder
@@ -39,16 +47,35 @@ export function CountdownCard({ item, now, onRemove }: Props) {
           <Text size="sm" c="dimmed">
             目標: {formatTarget(item.targetAt)}
           </Text>
-          <Button
-            variant="subtle"
-            color="red"
-            size="compact-sm"
-            aria-label={`${item.title}を削除`}
-            onClick={() => onRemove(item.id)}
-          >
-            削除
-          </Button>
+          <Group gap="xs">
+            <Button
+              variant="subtle"
+              size="compact-sm"
+              aria-label={
+                clipboard.copied
+                  ? `${item.title}の残り日数をコピーしました`
+                  : `${item.title}の残り日数をコピー`
+              }
+              onClick={() => clipboard.copy(formatCopyText(item, now))}
+            >
+              {clipboard.copied ? 'コピーしました' : 'コピー'}
+            </Button>
+            <Button
+              variant="subtle"
+              color="red"
+              size="compact-sm"
+              aria-label={`${item.title}を削除`}
+              onClick={() => onRemove(item.id)}
+            >
+              削除
+            </Button>
+          </Group>
         </Group>
+        {clipboard.error && (
+          <Text size="sm" c="red" role="alert">
+            コピーできませんでした
+          </Text>
+        )}
       </Stack>
     </Card>
   );

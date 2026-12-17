@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { COUNTDOWNS_KEY } from './domain/storage';
 
@@ -10,6 +10,24 @@ function seed(items: { id: string; title: string; targetAt: number }[]) {
 
 beforeEach(() => {
   localStorage.clear();
+});
+
+// clipboard のモックはテスト後に元の状態へ戻し、他のテストへ影響させない
+const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+
+function stubClipboard(writeText: ReturnType<typeof vi.fn>) {
+  Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText },
+    configurable: true,
+  });
+}
+
+afterEach(() => {
+  if (originalClipboard) {
+    Object.defineProperty(navigator, 'clipboard', originalClipboard);
+  } else {
+    Reflect.deleteProperty(navigator, 'clipboard');
+  }
 });
 
 describe('App', () => {
@@ -103,6 +121,29 @@ describe('App', () => {
   it('項目が0件のときも一括削除ボタンが無効化されている', () => {
     render(<App />);
     expect(screen.getByRole('button', { name: '終了した項目を一括削除' })).toBeDisabled();
+  });
+
+  it('コピーボタンで残り日数のテキストをコピーし、成功を表示する', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    stubClipboard(writeText);
+    seed([{ id: 'a', title: '発売日', targetAt: Date.now() + 2 * 86_400_000 }]);
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '発売日の残り日数をコピー' }));
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(writeText.mock.calls[0][0]).toContain('発売日: あと');
+    expect(writeText.mock.calls[0][0]).toContain('日');
+    expect(await screen.findByText('コピーしました')).toBeVisible();
+  });
+
+  it('コピーに失敗したら失敗を表示する', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    stubClipboard(writeText);
+    seed([{ id: 'a', title: '発売日', targetAt: Date.now() - 60_000 }]);
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '発売日の残り日数をコピー' }));
+    expect(await screen.findByText('コピーできませんでした')).toBeVisible();
   });
 
   it('削除ボタンでカウントダウンを消せる', async () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addCountdown,
+  formatCopyText,
   formatRemaining,
   formatTarget,
   remainingTime,
@@ -138,5 +139,22 @@ describe('formatTarget', () => {
     const target = new Date(2026, 11, 31, 23, 59).getTime();
     expect(formatTarget(target)).toContain('2026年12月31日');
     expect(formatTarget(target)).toContain('23:59');
+  });
+});
+
+describe('formatCopyText', () => {
+  it('タイトル・残り日数・目標日時を含むテキストを作る', () => {
+    const now = new Date(2026, 0, 1, 0, 0).getTime();
+    const target = new Date(2026, 0, 3, 4, 5).getTime();
+    const text = formatCopyText(item('a', target, '発売日'), now);
+    expect(text).toContain('発売日: あと2日 4時間 5分 0秒');
+    expect(text).toContain('目標: 2026年1月3日');
+  });
+
+  it('終了時は終了と目標日時を含むテキストを作る', () => {
+    const target = new Date(2026, 0, 3, 4, 5).getTime();
+    const text = formatCopyText(item('a', target, '発売日'), target);
+    expect(text).toContain('発売日: 終了');
+    expect(text).toContain('目標: 2026年1月3日');
   });
 });
