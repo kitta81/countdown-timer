@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.4.0...countdown-timer-v0.5.0) (2026-12-17)
+
+
+### 新機能
+
+* 残り日数をテキストでコピーするボタンを追加する ([#16](https://github.com/kitta81/countdown-timer/issues/16)) ([bb9d0c9](https://github.com/kitta81/countdown-timer/commit/bb9d0c92622ef1eba465e7db3741e3cb63e3d988))
+
 ## [0.4.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.3.0...countdown-timer-v0.4.0) (2026-12-16)
 
 
