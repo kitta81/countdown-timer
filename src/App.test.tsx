@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { COUNTDOWNS_KEY } from './domain/storage';
 
@@ -10,6 +10,24 @@ function seed(items: { id: string; title: string; targetAt: number }[]) {
 
 beforeEach(() => {
   localStorage.clear();
+});
+
+// clipboard のモックはテスト後に元の状態へ戻し、他のテストへ影響させない
+const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+
+function stubClipboard(writeText: ReturnType<typeof vi.fn>) {
+  Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText },
+    configurable: true,
+  });
+}
+
+afterEach(() => {
+  if (originalClipboard) {
+    Object.defineProperty(navigator, 'clipboard', originalClipboard);
+  } else {
+    Reflect.deleteProperty(navigator, 'clipboard');
+  }
 });
 
 describe('App', () => {
@@ -108,10 +126,7 @@ describe('App', () => {
   it('コピーボタンで残り日数のテキストをコピーし、成功を表示する', async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText },
-      configurable: true,
-    });
+    stubClipboard(writeText);
     seed([{ id: 'a', title: '発売日', targetAt: Date.now() + 2 * 86_400_000 }]);
     render(<App />);
     await user.click(screen.getByRole('button', { name: '発売日の残り日数をコピー' }));
@@ -124,10 +139,7 @@ describe('App', () => {
   it('コピーに失敗したら失敗を表示する', async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockRejectedValue(new Error('denied'));
-    Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText },
-      configurable: true,
-    });
+    stubClipboard(writeText);
     seed([{ id: 'a', title: '発売日', targetAt: Date.now() - 60_000 }]);
     render(<App />);
     await user.click(screen.getByRole('button', { name: '発売日の残り日数をコピー' }));

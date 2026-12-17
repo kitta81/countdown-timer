@@ -51,7 +51,11 @@ export function CountdownCard({ item, now, onRemove }: Props) {
             <Button
               variant="subtle"
               size="compact-sm"
-              aria-label={`${item.title}の残り日数をコピー`}
+              aria-label={
+                clipboard.copied
+                  ? `${item.title}の残り日数をコピーしました`
+                  : `${item.title}の残り日数をコピー`
+              }
               onClick={() => clipboard.copy(formatCopyText(item, now))}
             >
               {clipboard.copied ? 'コピーしました' : 'コピー'}
