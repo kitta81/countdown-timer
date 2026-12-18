@@ -13,6 +13,7 @@ interface Props {
   item: Countdown;
   now: number;
   onRemove: (id: string) => void;
+  onDuplicate: (id: string) => void;
 }
 
 // 期限の近さに応じた強調。normal / finished は強調しない。
@@ -23,7 +24,7 @@ const URGENCY_STYLE: Partial<
   soon: { badge: '24時間以内', color: 'orange', borderColor: 'var(--mantine-color-orange-6)' },
 };
 
-export function CountdownCard({ item, now, onRemove }: Props) {
+export function CountdownCard({ item, now, onRemove, onDuplicate }: Props) {
   const remaining = remainingTime(item.targetAt, now);
   const urgency = URGENCY_STYLE[urgencyLevel(item.targetAt, now)];
   const clipboard = useClipboard();
@@ -59,6 +60,14 @@ export function CountdownCard({ item, now, onRemove }: Props) {
               onClick={() => clipboard.copy(formatCopyText(item, now))}
             >
               {clipboard.copied ? 'コピーしました' : 'コピー'}
+            </Button>
+            <Button
+              variant="subtle"
+              size="compact-sm"
+              aria-label={`${item.title}を複製`}
+              onClick={() => onDuplicate(item.id)}
+            >
+              複製
             </Button>
             <Button
               variant="subtle"
