@@ -146,6 +146,25 @@ describe('App', () => {
     expect(await screen.findByText('コピーできませんでした')).toBeVisible();
   });
 
+  it('複製ボタンで「のコピー」が同じ目標日時で追加され、保存される', async () => {
+    const user = userEvent.setup();
+    const targetAt = Date.now() + 86_400_000;
+    seed([{ id: 'a', title: '発売日', targetAt }]);
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '発売日を複製' }));
+    expect(screen.getByText('発売日のコピー')).toBeInTheDocument();
+    expect(screen.getByText('発売日')).toBeInTheDocument();
+    const saved = JSON.parse(localStorage.getItem(COUNTDOWNS_KEY) ?? '{}') as {
+      version: number;
+      items: { id: string; title: string; targetAt: number }[];
+    };
+    expect(saved.version).toBe(1);
+    expect(saved.items).toHaveLength(2);
+    expect(saved.items[1].title).toBe('発売日のコピー');
+    expect(saved.items[1].targetAt).toBe(targetAt);
+    expect(saved.items[1].id).not.toBe('a');
+  });
+
   it('削除ボタンでカウントダウンを消せる', async () => {
     const user = userEvent.setup();
     seed([{ id: 'a', title: '発売日', targetAt: Date.now() + 86_400_000 }]);

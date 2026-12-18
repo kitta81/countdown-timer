@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addCountdown,
+  duplicateCountdown,
   formatCopyText,
   formatRemaining,
   formatTarget,
@@ -156,5 +157,29 @@ describe('formatCopyText', () => {
     const text = formatCopyText(item('a', target, '発売日'), target);
     expect(text).toContain('発売日: 終了');
     expect(text).toContain('目標: 2026年1月3日');
+  });
+});
+
+describe('duplicateCountdown', () => {
+  it('タイトルに「のコピー」を付け、同じ目標日時で末尾に追加し、元の配列を変更しない', () => {
+    const items = [item('a', 1_000, '発売日'), item('b', 2_000, '旅行')];
+    const next = duplicateCountdown(items, 'a', 'a-copy');
+    expect(next).toEqual([
+      item('a', 1_000, '発売日'),
+      item('b', 2_000, '旅行'),
+      item('a-copy', 1_000, '発売日のコピー'),
+    ]);
+    expect(items).toHaveLength(2);
+  });
+
+  it('複製を複製すると「のコピーのコピー」になる', () => {
+    const items = [item('a', 1_000, '発売日のコピー')];
+    expect(duplicateCountdown(items, 'a', 'c')[1].title).toBe('発売日のコピーのコピー');
+  });
+
+  it('存在しないIDでは一覧を変えない', () => {
+    const items = [item('a', 1_000, '発売日')];
+    expect(duplicateCountdown(items, 'missing', 'c')).toEqual(items);
+    expect(duplicateCountdown([], 'a', 'c')).toEqual([]);
   });
 });
