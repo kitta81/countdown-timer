@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.5.0...countdown-timer-v0.6.0) (2026-12-18)
+
+
+### 新機能
+
+* 既存項目を「のコピー」として複製できるようにする ([#20](https://github.com/kitta81/countdown-timer/issues/20)) ([f3acf64](https://github.com/kitta81/countdown-timer/commit/f3acf6446516abe156bc5393d6d78aafd746807d))
+
 ## [0.5.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.4.0...countdown-timer-v0.5.0) (2026-12-17)
 
 
