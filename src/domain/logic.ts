@@ -48,6 +48,14 @@ export function addCountdown(items: Countdown[], item: Countdown): Countdown[] {
   return [...items, { ...item, title: item.title.trim() }];
 }
 
+// 既存項目を複製する。目標日時はそのまま、タイトルに「のコピー」を付け、
+// 新しいIDで末尾に追加する。対象がなければ一覧を変えない。元の配列は変更しない。
+export function duplicateCountdown(items: Countdown[], id: string, newId: string): Countdown[] {
+  const source = items.find((item) => item.id === id);
+  if (!source) return items;
+  return [...items, { id: newId, title: `${source.title}のコピー`, targetAt: source.targetAt }];
+}
+
 export function removeCountdown(items: Countdown[], id: string): Countdown[] {
   return items.filter((item) => item.id !== id);
 }

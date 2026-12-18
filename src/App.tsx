@@ -4,6 +4,7 @@ import { CountdownCard } from './components/CountdownCard';
 import { CountdownForm } from './components/CountdownForm';
 import {
   addCountdown,
+  duplicateCountdown,
   removeCountdown,
   removeFinishedCountdowns,
   sortCountdowns,
@@ -27,6 +28,11 @@ export default function App() {
   const handleAdd = (title: string, targetAt: number) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     setItems((prev) => addCountdown(prev, { id, title, targetAt }));
+  };
+
+  const handleDuplicate = (id: string) => {
+    const newId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    setItems((prev) => duplicateCountdown(prev, id, newId));
   };
 
   const handleRemove = (id: string) => {
@@ -68,7 +74,13 @@ export default function App() {
           ) : (
             <Stack gap="md">
               {sorted.map((item) => (
-                <CountdownCard key={item.id} item={item} now={now} onRemove={handleRemove} />
+                <CountdownCard
+                  key={item.id}
+                  item={item}
+                  now={now}
+                  onRemove={handleRemove}
+                  onDuplicate={handleDuplicate}
+                />
               ))}
             </Stack>
           )}
