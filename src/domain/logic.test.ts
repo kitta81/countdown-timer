@@ -179,7 +179,8 @@ describe('duplicateCountdown', () => {
 
   it('存在しないIDでは一覧を変えない', () => {
     const items = [item('a', 1_000, '発売日')];
-    expect(duplicateCountdown(items, 'missing', 'c')).toEqual(items);
+    // 参照がそのまま返ることで、React の不要な再レンダリングを防ぐ
+    expect(duplicateCountdown(items, 'missing', 'c')).toBe(items);
     expect(duplicateCountdown([], 'a', 'c')).toEqual([]);
   });
 });
