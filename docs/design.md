@@ -9,15 +9,15 @@
 - 保存するのはカウントダウン一覧のみで、localStorage に置く。外部サービスとの通信は行わない
 - PWA対応（vite-plugin-pwa、自動更新）
 
-| ファイル                           | 主な公開物                                                                                                                                                                                           | 役割                                                                                                                               |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `src/domain/types.ts`              | `Countdown` / `RemainingTime` / `UrgencyLevel`                                                                                                                                                       | データの形の定義                                                                                                                   |
-| `src/domain/logic.ts`              | `remainingTime` / `formatRemaining` / `formatCopyText` / `urgencyLevel` / `sortCountdowns` / `addCountdown` / `duplicateCountdown` / `removeCountdown` / `removeFinishedCountdowns` / `formatTarget` | 残り時間の計算・整形、期限の近さの判定、並び替え、追加・複製・個別削除・終了項目の一括削除。すべて純粋関数で、現在時刻は引数で渡す |
-| `src/domain/storage.ts`            | `loadCountdowns` / `saveCountdowns` / `parseCountdowns`                                                                                                                                              | localStorage への保存・読み込みと、壊れたデータの防御                                                                              |
-| `src/components/CountdownForm.tsx` | `CountdownForm`                                                                                                                                                                                      | タイトルと目標日時の入力、検証、追加の通知                                                                                         |
-| `src/components/CountdownCard.tsx` | `CountdownCard`                                                                                                                                                                                      | 1件分の表示（残り時間・終了・目標日時・残り日数のコピー・複製・削除）。コピーは Mantine の `useClipboard` を使う                   |
-| `src/App.tsx`                      | `App` コンポーネント                                                                                                                                                                                 | 組み立て専用。一覧の状態、1秒ごとの現在時刻更新、保存の同期                                                                        |
-| `src/main.tsx`                     | —                                                                                                                                                                                                    | エントリポイント                                                                                                                   |
+| ファイル                           | 主な公開物                                                                                                                                                                                                                   | 役割                                                                                                                                         |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/domain/types.ts`              | `Countdown` / `RemainingTime` / `UrgencyLevel`                                                                                                                                                                               | データの形の定義                                                                                                                             |
+| `src/domain/logic.ts`              | `remainingTime` / `formatRemaining` / `formatCopyText` / `urgencyLevel` / `sortCountdowns` / `addCountdown` / `duplicateCountdown` / `updateCountdownMemo` / `removeCountdown` / `removeFinishedCountdowns` / `formatTarget` | 残り時間の計算・整形、期限の近さの判定、並び替え、追加・複製・メモ更新・個別削除・終了項目の一括削除。すべて純粋関数で、現在時刻は引数で渡す |
+| `src/domain/storage.ts`            | `loadCountdowns` / `saveCountdowns` / `parseCountdowns`                                                                                                                                                                      | localStorage への保存・読み込みと、壊れたデータの防御                                                                                        |
+| `src/components/CountdownForm.tsx` | `CountdownForm`                                                                                                                                                                                                              | タイトル・目標日時・メモ（任意）の入力、検証、追加の通知                                                                                     |
+| `src/components/CountdownCard.tsx` | `CountdownCard`                                                                                                                                                                                                              | 1件分の表示（残り時間・終了・メモの表示と編集・目標日時・残り日数のコピー・複製・削除）。コピーは Mantine の `useClipboard` を使う           |
+| `src/App.tsx`                      | `App` コンポーネント                                                                                                                                                                                                         | 組み立て専用。一覧の状態、1秒ごとの現在時刻更新、保存の同期                                                                                  |
+| `src/main.tsx`                     | —                                                                                                                                                                                                                            | エントリポイント                                                                                                                             |
 
 ## 2. 状態と更新
 
@@ -36,14 +36,14 @@
 
 ## 4. 保存スキーマ
 
-- キーは `countdown-timer-items`、形式は `{ version: 1, items: [...] }`（`SCHEMA_VERSION = 1`）
+- キーは `countdown-timer-items`、形式は `{ version: 2, items: [{ id, title, targetAt, memo }] }`（`SCHEMA_VERSION = 2`）。version 1（メモなし）は読み込み時にメモ空文字で移行する
 - 読み込みは防御的に行う。壊れたJSON・未知のバージョンは空配列、不正な要素（型違い・空タイトル・非有限の日時）は除いて読み込む
 - スキーマを変えるときは AGENTS.md の「スキーマ変更の作法」に従い、旧形式からの移行とテストを入れる
 
 ## 5. テスト
 
-- ロジック（残り時間・並び替え・追加・複製・個別削除・終了項目の一括削除）と保存（読み書き・壊れたデータ）は純粋関数として単体テストする
-- 画面は React Testing Library で、追加・複製・個別削除・一括削除とその無効化・復元・終了表示・検証エラーを確認する
+- ロジック（残り時間・並び替え・追加・複製・メモ更新・個別削除・終了項目の一括削除）と保存（読み書き・壊れたデータ・version 1 からの移行）は純粋関数として単体テストする
+- 画面は React Testing Library で、追加（メモ付き含む）・メモの編集／キャンセル／削除・複製・個別削除・一括削除とその無効化・復元・終了表示・検証エラーを確認する
 - カバレッジ閾値は全項目90%。E2E（Playwright）は追加→再読み込みで復元→削除の流れを確認する
 
 ## 6. 配信・CI・リリース

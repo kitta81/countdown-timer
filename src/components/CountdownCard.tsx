@@ -1,4 +1,5 @@
-import { Badge, Button, Card, Group, Stack, Text, Title } from '@mantine/core';
+import { Badge, Button, Card, Group, Stack, Text, Textarea, Title } from '@mantine/core';
+import { useState } from 'react';
 import { useClipboard } from '@mantine/hooks';
 import {
   formatCopyText,
@@ -14,6 +15,7 @@ interface Props {
   now: number;
   onRemove: (id: string) => void;
   onDuplicate: (id: string) => void;
+  onUpdateMemo: (id: string, memo: string) => void;
 }
 
 // 期限の近さに応じた強調。normal / finished は強調しない。
@@ -24,7 +26,9 @@ const URGENCY_STYLE: Partial<
   soon: { badge: '24時間以内', color: 'orange', borderColor: 'var(--mantine-color-orange-6)' },
 };
 
-export function CountdownCard({ item, now, onRemove, onDuplicate }: Props) {
+export function CountdownCard({ item, now, onRemove, onDuplicate, onUpdateMemo }: Props) {
+  const [editingMemo, setEditingMemo] = useState(false);
+  const [memoDraft, setMemoDraft] = useState('');
   const remaining = remainingTime(item.targetAt, now);
   const urgency = URGENCY_STYLE[urgencyLevel(item.targetAt, now)];
   const clipboard = useClipboard();
@@ -44,6 +48,45 @@ export function CountdownCard({ item, now, onRemove, onDuplicate }: Props) {
         <Text size="xl" fw={700} c={urgency?.color} aria-live="off">
           {formatRemaining(remaining)}
         </Text>
+        {editingMemo ? (
+          <Stack gap="xs">
+            <Textarea
+              label={`${item.title}のメモ`}
+              placeholder="メモを入力（空で削除）"
+              autosize
+              autoFocus
+              minRows={1}
+              value={memoDraft}
+              onChange={(event) => setMemoDraft(event.currentTarget.value)}
+            />
+            <Group gap="xs">
+              <Button
+                size="compact-sm"
+                aria-label={`${item.title}のメモを保存`}
+                onClick={() => {
+                  onUpdateMemo(item.id, memoDraft);
+                  setEditingMemo(false);
+                }}
+              >
+                保存
+              </Button>
+              <Button
+                variant="subtle"
+                size="compact-sm"
+                aria-label={`${item.title}のメモ編集をキャンセル`}
+                onClick={() => setEditingMemo(false)}
+              >
+                キャンセル
+              </Button>
+            </Group>
+          </Stack>
+        ) : (
+          item.memo !== '' && (
+            <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
+              {item.memo}
+            </Text>
+          )
+        )}
         <Group justify="space-between" align="center">
           <Text size="sm" c="dimmed">
             目標: {formatTarget(item.targetAt)}
@@ -61,6 +104,21 @@ export function CountdownCard({ item, now, onRemove, onDuplicate }: Props) {
             >
               {clipboard.copied ? 'コピーしました' : 'コピー'}
             </Button>
+            {!editingMemo && (
+              <Button
+                variant="subtle"
+                size="compact-sm"
+                aria-label={
+                  item.memo !== '' ? `${item.title}のメモを編集` : `${item.title}にメモを追加`
+                }
+                onClick={() => {
+                  setMemoDraft(item.memo);
+                  setEditingMemo(true);
+                }}
+              >
+                {item.memo !== '' ? 'メモを編集' : 'メモを追加'}
+              </Button>
+            )}
             <Button
               variant="subtle"
               size="compact-sm"
