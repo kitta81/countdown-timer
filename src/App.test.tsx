@@ -209,6 +209,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: '発売日のメモを編集' }));
     const field = screen.getByLabelText('発売日のメモ');
     expect(field).toHaveValue('旧メモ');
+    expect(field).toHaveFocus();
     await user.clear(field);
     await user.type(field, '新しいメモ');
     await user.click(screen.getByRole('button', { name: '発売日のメモを保存' }));

@@ -54,6 +54,7 @@ export function CountdownCard({ item, now, onRemove, onDuplicate, onUpdateMemo }
               label={`${item.title}のメモ`}
               placeholder="メモを入力（空で削除）"
               autosize
+              autoFocus
               minRows={1}
               value={memoDraft}
               onChange={(event) => setMemoDraft(event.currentTarget.value)}
