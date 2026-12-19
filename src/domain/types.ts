@@ -3,6 +3,8 @@ export interface Countdown {
   id: string;
   title: string;
   targetAt: number;
+  // 項目ごとのメモ。未入力は空文字。
+  memo: string;
 }
 
 // 残り時間の分解結果。finished は期限到達（ちょうど含む）を表す。

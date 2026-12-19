@@ -4,8 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { COUNTDOWNS_KEY } from './domain/storage';
 
-function seed(items: { id: string; title: string; targetAt: number }[]) {
-  localStorage.setItem(COUNTDOWNS_KEY, JSON.stringify({ version: 1, items }));
+function seed(items: { id: string; title: string; targetAt: number; memo?: string }[]) {
+  localStorage.setItem(
+    COUNTDOWNS_KEY,
+    JSON.stringify({ version: 2, items: items.map((item) => ({ memo: '', ...item })) }),
+  );
 }
 
 beforeEach(() => {
@@ -158,7 +161,7 @@ describe('App', () => {
       version: number;
       items: { id: string; title: string; targetAt: number }[];
     };
-    expect(saved.version).toBe(1);
+    expect(saved.version).toBe(2);
     expect(saved.items).toHaveLength(2);
     expect(saved.items[1].title).toBe('発売日のコピー');
     expect(saved.items[1].targetAt).toBe(targetAt);
@@ -172,5 +175,73 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: '発売日を削除' }));
     expect(screen.queryByText('発売日')).not.toBeInTheDocument();
     expect(screen.getByText(/まだありません/)).toBeInTheDocument();
+  });
+
+  it('メモ付きで追加でき、カードに表示され、保存される', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(screen.getByLabelText('タイトル'), '旅行');
+    fireEvent.change(screen.getByLabelText('目標日時'), {
+      target: { value: '2099-01-01T00:00' },
+    });
+    await user.type(screen.getByLabelText('メモ（任意）'), '持ち物: 水筒');
+    await user.click(screen.getByRole('button', { name: '追加' }));
+    expect(screen.getByText('持ち物: 水筒')).toBeInTheDocument();
+    const saved = JSON.parse(localStorage.getItem(COUNTDOWNS_KEY) ?? '{}') as {
+      version: number;
+      items: { memo: string }[];
+    };
+    expect(saved.version).toBe(2);
+    expect(saved.items[0].memo).toBe('持ち物: 水筒');
+    expect(screen.getByLabelText('メモ（任意）')).toHaveValue('');
+  });
+
+  it('保存済みのメモを復元して表示する', () => {
+    seed([{ id: 'a', title: '発売日', targetAt: Date.now() + 86_400_000, memo: '開場は9時' }]);
+    render(<App />);
+    expect(screen.getByText('開場は9時')).toBeInTheDocument();
+  });
+
+  it('カード上でメモを編集して保存でき、保存にも反映される', async () => {
+    const user = userEvent.setup();
+    seed([{ id: 'a', title: '発売日', targetAt: Date.now() + 86_400_000, memo: '旧メモ' }]);
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '発売日のメモを編集' }));
+    const field = screen.getByLabelText('発売日のメモ');
+    expect(field).toHaveValue('旧メモ');
+    await user.clear(field);
+    await user.type(field, '新しいメモ');
+    await user.click(screen.getByRole('button', { name: '発売日のメモを保存' }));
+    expect(screen.getByText('新しいメモ')).toBeInTheDocument();
+    expect(screen.queryByText('旧メモ')).not.toBeInTheDocument();
+    const saved = JSON.parse(localStorage.getItem(COUNTDOWNS_KEY) ?? '{}') as {
+      items: { memo: string }[];
+    };
+    expect(saved.items[0].memo).toBe('新しいメモ');
+  });
+
+  it('メモ編集をキャンセルすると変わらない', async () => {
+    const user = userEvent.setup();
+    seed([{ id: 'a', title: '発売日', targetAt: Date.now() + 86_400_000, memo: '元のメモ' }]);
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '発売日のメモを編集' }));
+    await user.type(screen.getByLabelText('発売日のメモ'), '追記');
+    await user.click(screen.getByRole('button', { name: '発売日のメモ編集をキャンセル' }));
+    expect(screen.getByText('元のメモ')).toBeInTheDocument();
+  });
+
+  it('メモのない項目に追加でき、空にして保存すると消える', async () => {
+    const user = userEvent.setup();
+    seed([{ id: 'a', title: '発売日', targetAt: Date.now() + 86_400_000 }]);
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '発売日にメモを追加' }));
+    await user.type(screen.getByLabelText('発売日のメモ'), 'あとで足したメモ');
+    await user.click(screen.getByRole('button', { name: '発売日のメモを保存' }));
+    expect(screen.getByText('あとで足したメモ')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '発売日のメモを編集' }));
+    await user.clear(screen.getByLabelText('発売日のメモ'));
+    await user.click(screen.getByRole('button', { name: '発売日のメモを保存' }));
+    expect(screen.queryByText('あとで足したメモ')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '発売日にメモを追加' })).toBeInTheDocument();
   });
 });

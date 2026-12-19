@@ -9,14 +9,16 @@ import {
   removeCountdown,
   removeFinishedCountdowns,
   sortCountdowns,
+  updateCountdownMemo,
   urgencyLevel,
 } from './logic';
 import type { Countdown } from './types';
 
-const item = (id: string, targetAt: number, title = id): Countdown => ({
+const item = (id: string, targetAt: number, title = id, memo = ''): Countdown => ({
   id,
   title,
   targetAt,
+  memo,
 });
 
 describe('remainingTime', () => {
@@ -85,8 +87,8 @@ describe('sortCountdowns', () => {
 describe('addCountdown / removeCountdown', () => {
   it('タイトルを整えて追加し、元の配列を変更しない', () => {
     const items = [item('a', 1_000)];
-    const next = addCountdown(items, item('b', 2_000, '  発売日  '));
-    expect(next).toEqual([item('a', 1_000), item('b', 2_000, '発売日')]);
+    const next = addCountdown(items, item('b', 2_000, '  発売日  ', '  持ち物: 水筒  '));
+    expect(next).toEqual([item('a', 1_000), item('b', 2_000, '発売日', '持ち物: 水筒')]);
     expect(items).toHaveLength(1);
   });
 
@@ -162,12 +164,12 @@ describe('formatCopyText', () => {
 
 describe('duplicateCountdown', () => {
   it('タイトルに「のコピー」を付け、同じ目標日時で末尾に追加し、元の配列を変更しない', () => {
-    const items = [item('a', 1_000, '発売日'), item('b', 2_000, '旅行')];
+    const items = [item('a', 1_000, '発売日', '開場は9時'), item('b', 2_000, '旅行')];
     const next = duplicateCountdown(items, 'a', 'a-copy');
     expect(next).toEqual([
-      item('a', 1_000, '発売日'),
+      item('a', 1_000, '発売日', '開場は9時'),
       item('b', 2_000, '旅行'),
-      item('a-copy', 1_000, '発売日のコピー'),
+      item('a-copy', 1_000, '発売日のコピー', '開場は9時'),
     ]);
     expect(items).toHaveLength(2);
   });
@@ -182,5 +184,27 @@ describe('duplicateCountdown', () => {
     // 参照がそのまま返ることで、React の不要な再レンダリングを防ぐ
     expect(duplicateCountdown(items, 'missing', 'c')).toBe(items);
     expect(duplicateCountdown([], 'a', 'c')).toEqual([]);
+  });
+});
+
+describe('updateCountdownMemo', () => {
+  it('指定した項目のメモだけを前後の空白を整えて更新し、元の配列を変更しない', () => {
+    const items = [item('a', 1_000, '発売日', '旧メモ'), item('b', 2_000, '旅行', 'そのまま')];
+    const next = updateCountdownMemo(items, 'a', '  新しいメモ  ');
+    expect(next).toEqual([
+      item('a', 1_000, '発売日', '新しいメモ'),
+      item('b', 2_000, '旅行', 'そのまま'),
+    ]);
+    expect(items[0].memo).toBe('旧メモ');
+  });
+
+  it('空文字で保存するとメモが消える', () => {
+    const items = [item('a', 1_000, '発売日', '旧メモ')];
+    expect(updateCountdownMemo(items, 'a', '   ')[0].memo).toBe('');
+  });
+
+  it('存在しないIDでは一覧を変えない', () => {
+    const items = [item('a', 1_000, '発売日')];
+    expect(updateCountdownMemo(items, 'missing', 'メモ')).toBe(items);
   });
 });
