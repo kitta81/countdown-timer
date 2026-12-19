@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.6.0...countdown-timer-v0.7.0) (2026-12-19)
+
+
+### 新機能
+
+* 項目ごとのメモ欄を追加する ([#23](https://github.com/kitta81/countdown-timer/issues/23)) ([b96f656](https://github.com/kitta81/countdown-timer/commit/b96f656882510ef3249702e7cc668f5fc4ae036d))
+
 ## [0.6.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.5.0...countdown-timer-v0.6.0) (2026-12-18)
 
 
