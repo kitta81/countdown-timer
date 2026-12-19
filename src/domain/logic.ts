@@ -45,7 +45,7 @@ export function sortCountdowns(items: Countdown[], now: number): Countdown[] {
 }
 
 export function addCountdown(items: Countdown[], item: Countdown): Countdown[] {
-  return [...items, { ...item, title: item.title.trim() }];
+  return [...items, { ...item, title: item.title.trim(), memo: item.memo.trim() }];
 }
 
 // 既存項目を複製する。目標日時はそのまま、タイトルに「のコピー」を付け、
@@ -53,7 +53,17 @@ export function addCountdown(items: Countdown[], item: Countdown): Countdown[] {
 export function duplicateCountdown(items: Countdown[], id: string, newId: string): Countdown[] {
   const source = items.find((item) => item.id === id);
   if (!source) return items;
-  return [...items, { id: newId, title: `${source.title}のコピー`, targetAt: source.targetAt }];
+  return [
+    ...items,
+    { id: newId, title: `${source.title}のコピー`, targetAt: source.targetAt, memo: source.memo },
+  ];
+}
+
+// 指定した項目のメモを更新する。前後の空白は整え、空文字でメモなしになる。
+// 対象がなければ一覧を変えない。元の配列は変更しない。
+export function updateCountdownMemo(items: Countdown[], id: string, memo: string): Countdown[] {
+  if (!items.some((item) => item.id === id)) return items;
+  return items.map((item) => (item.id === id ? { ...item, memo: memo.trim() } : item));
 }
 
 export function removeCountdown(items: Countdown[], id: string): Countdown[] {
