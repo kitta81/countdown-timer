@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.7.0...countdown-timer-v0.8.0) (2026-12-20)
+
+
+### 新機能
+
+* 項目のピン留めを追加する ([#26](https://github.com/kitta81/countdown-timer/issues/26)) ([083d2f7](https://github.com/kitta81/countdown-timer/commit/083d2f7dd046f73165ca0dd5038ec956279347e6))
+
 ## [0.7.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.6.0...countdown-timer-v0.7.0) (2026-12-19)
 
 
