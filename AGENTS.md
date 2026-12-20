@@ -31,7 +31,7 @@
 
 - 目標日時までの残り時間をリアルタイム表示するカウントダウンタイマー。公開先は GitHub Pages（https://kitta81.github.io/countdown-timer/）
 - UIライブラリは Mantine。独自CSSは持たない方針
-- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのはカウントダウン一覧のみで、ブラウザの localStorage に保存し、スキーマバージョンで管理する（現行 `SCHEMA_VERSION = 2`）
+- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのはカウントダウン一覧のみで、ブラウザの localStorage に保存し、スキーマバージョンで管理する（現行 `SCHEMA_VERSION = 3`）
 - PWA 対応（vite-plugin-pwa、自動更新）
 - バージョン管理と CHANGELOG 生成は release-please、デプロイは GitHub Actions から gh-pages ブランチへ自動
 

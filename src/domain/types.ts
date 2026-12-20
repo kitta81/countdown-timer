@@ -5,6 +5,8 @@ export interface Countdown {
   targetAt: number;
   // 項目ごとのメモ。未入力は空文字。
   memo: string;
+  // ピン留め。一覧の先頭グループに固定表示する。
+  pinned: boolean;
 }
 
 // 残り時間の分解結果。finished は期限到達（ちょうど含む）を表す。
