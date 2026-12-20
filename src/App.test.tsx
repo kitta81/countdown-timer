@@ -256,7 +256,10 @@ describe('App', () => {
     const pinButton = screen.getByRole('button', { name: '遠い予定をピン留め' });
     expect(pinButton).toHaveAttribute('aria-pressed', 'false');
     await user.click(pinButton);
-    expect(pinButton).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '遠い予定をピン留め' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
     expect(headings).toEqual(['遠い予定', '近い予定']);
     expect(screen.getByText('ピン留め中')).toBeInTheDocument();

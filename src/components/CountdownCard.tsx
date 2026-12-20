@@ -132,10 +132,10 @@ export function CountdownCard({
               variant="subtle"
               size="compact-sm"
               aria-pressed={item.pinned}
-              aria-label={item.pinned ? `${item.title}のピン留めを解除` : `${item.title}をピン留め`}
+              aria-label={`${item.title}をピン留め`}
               onClick={() => onTogglePin(item.id)}
             >
-              {item.pinned ? 'ピン留め解除' : 'ピン留め'}
+              ピン留め
             </Button>
             <Button
               variant="subtle"
