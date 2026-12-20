@@ -9,16 +9,18 @@ import {
   removeCountdown,
   removeFinishedCountdowns,
   sortCountdowns,
+  toggleCountdownPin,
   updateCountdownMemo,
   urgencyLevel,
 } from './logic';
 import type { Countdown } from './types';
 
-const item = (id: string, targetAt: number, title = id, memo = ''): Countdown => ({
+const item = (id: string, targetAt: number, title = id, memo = '', pinned = false): Countdown => ({
   id,
   title,
   targetAt,
   memo,
+  pinned,
 });
 
 describe('remainingTime', () => {
@@ -76,6 +78,22 @@ describe('sortCountdowns', () => {
     const items = [item('past', 5_000), item('far', 90_000), item('near', 20_000)];
     expect(sortCountdowns(items, now).map((i) => i.id)).toEqual(['near', 'far', 'past']);
     expect(items.map((i) => i.id)).toEqual(['past', 'far', 'near']);
+  });
+
+  it('ピン留め項目を先頭に置き、各グループ内は従来の並び順を保つ', () => {
+    const now = 10_000;
+    const items = [
+      item('near', 20_000),
+      item('pinned-far', 90_000, 'pinned-far', '', true),
+      item('pinned-past', 5_000, 'pinned-past', '', true),
+      item('past', 6_000),
+    ];
+    expect(sortCountdowns(items, now).map((i) => i.id)).toEqual([
+      'pinned-far',
+      'pinned-past',
+      'near',
+      'past',
+    ]);
   });
 
   it('終了同士・未終了同士は期限順を保つ', () => {
@@ -206,5 +224,27 @@ describe('updateCountdownMemo', () => {
   it('存在しないIDでは一覧を変えない', () => {
     const items = [item('a', 1_000, '発売日')];
     expect(updateCountdownMemo(items, 'missing', 'メモ')).toBe(items);
+  });
+});
+
+describe('toggleCountdownPin', () => {
+  it('ピン留めを切り替え、元の配列を変更しない', () => {
+    const items = [item('a', 1_000), item('b', 2_000, 'b', '', true)];
+    expect(toggleCountdownPin(items, 'a')).toEqual([
+      item('a', 1_000, 'a', '', true),
+      item('b', 2_000, 'b', '', true),
+    ]);
+    expect(toggleCountdownPin(items, 'b')[1]?.pinned).toBe(false);
+    expect(items[0]?.pinned).toBe(false);
+  });
+
+  it('対象がなければ一覧を変えない', () => {
+    const items = [item('a', 1_000)];
+    expect(toggleCountdownPin(items, 'missing')).toEqual(items);
+  });
+
+  it('ピン留め項目を複製しても複製は未ピン留めになる', () => {
+    const items = [item('a', 1_000, '発売日', '', true)];
+    expect(duplicateCountdown(items, 'a', 'a-copy')[1]?.pinned).toBe(false);
   });
 });

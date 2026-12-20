@@ -161,7 +161,7 @@ describe('App', () => {
       version: number;
       items: { id: string; title: string; targetAt: number }[];
     };
-    expect(saved.version).toBe(2);
+    expect(saved.version).toBe(3);
     expect(saved.items).toHaveLength(2);
     expect(saved.items[1].title).toBe('発売日のコピー');
     expect(saved.items[1].targetAt).toBe(targetAt);
@@ -191,7 +191,7 @@ describe('App', () => {
       version: number;
       items: { memo: string }[];
     };
-    expect(saved.version).toBe(2);
+    expect(saved.version).toBe(3);
     expect(saved.items[0].memo).toBe('持ち物: 水筒');
     expect(screen.getByLabelText('メモ（任意）')).toHaveValue('');
   });
@@ -244,5 +244,30 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: '発売日のメモを保存' }));
     expect(screen.queryByText('あとで足したメモ')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: '発売日にメモを追加' })).toBeInTheDocument();
+  });
+  it('ピン留めすると先頭に固定され、保存され、解除できる', async () => {
+    const user = userEvent.setup();
+    const now = Date.now();
+    seed([
+      { id: 'near', title: '近い予定', targetAt: now + 86_400_000 },
+      { id: 'far', title: '遠い予定', targetAt: now + 30 * 86_400_000 },
+    ]);
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '遠い予定をピン留め' }));
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(headings).toEqual(['遠い予定', '近い予定']);
+    expect(screen.getByText('ピン留め中')).toBeInTheDocument();
+    const saved = JSON.parse(localStorage.getItem(COUNTDOWNS_KEY) ?? '{}') as {
+      version: number;
+      items: { id: string; pinned: boolean }[];
+    };
+    expect(saved.version).toBe(3);
+    expect(saved.items.find((i) => i.id === 'far')?.pinned).toBe(true);
+    await user.click(screen.getByRole('button', { name: '遠い予定のピン留めを解除' }));
+    expect(screen.queryByText('ピン留め中')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      '近い予定',
+      '遠い予定',
+    ]);
   });
 });
