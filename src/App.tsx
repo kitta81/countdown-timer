@@ -8,6 +8,7 @@ import {
   removeCountdown,
   removeFinishedCountdowns,
   sortCountdowns,
+  toggleCountdownPin,
   updateCountdownMemo,
 } from './domain/logic';
 import { loadCountdowns, saveCountdowns } from './domain/storage';
@@ -28,7 +29,7 @@ export default function App() {
 
   const handleAdd = (title: string, targetAt: number, memo: string) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    setItems((prev) => addCountdown(prev, { id, title, targetAt, memo }));
+    setItems((prev) => addCountdown(prev, { id, title, targetAt, memo, pinned: false }));
   };
 
   const handleUpdateMemo = (id: string, memo: string) => {
@@ -38,6 +39,10 @@ export default function App() {
   const handleDuplicate = (id: string) => {
     const newId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     setItems((prev) => duplicateCountdown(prev, id, newId));
+  };
+
+  const handleTogglePin = (id: string) => {
+    setItems((prev) => toggleCountdownPin(prev, id));
   };
 
   const handleRemove = (id: string) => {
@@ -86,6 +91,7 @@ export default function App() {
                   onRemove={handleRemove}
                   onDuplicate={handleDuplicate}
                   onUpdateMemo={handleUpdateMemo}
+                  onTogglePin={handleTogglePin}
                 />
               ))}
             </Stack>

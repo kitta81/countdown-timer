@@ -16,6 +16,7 @@ interface Props {
   onRemove: (id: string) => void;
   onDuplicate: (id: string) => void;
   onUpdateMemo: (id: string, memo: string) => void;
+  onTogglePin: (id: string) => void;
 }
 
 // 期限の近さに応じた強調。normal / finished は強調しない。
@@ -26,7 +27,14 @@ const URGENCY_STYLE: Partial<
   soon: { badge: '24時間以内', color: 'orange', borderColor: 'var(--mantine-color-orange-6)' },
 };
 
-export function CountdownCard({ item, now, onRemove, onDuplicate, onUpdateMemo }: Props) {
+export function CountdownCard({
+  item,
+  now,
+  onRemove,
+  onDuplicate,
+  onUpdateMemo,
+  onTogglePin,
+}: Props) {
   const [editingMemo, setEditingMemo] = useState(false);
   const [memoDraft, setMemoDraft] = useState('');
   const remaining = remainingTime(item.targetAt, now);
@@ -42,6 +50,7 @@ export function CountdownCard({ item, now, onRemove, onDuplicate, onUpdateMemo }
       <Stack gap="xs">
         <Group justify="space-between" align="flex-start">
           <Title order={3}>{item.title}</Title>
+          {item.pinned && <Badge color="yellow">ピン留め中</Badge>}
           {remaining.finished && <Badge color="gray">終了</Badge>}
           {urgency && <Badge color={urgency.color}>{urgency.badge}</Badge>}
         </Group>
@@ -119,6 +128,15 @@ export function CountdownCard({ item, now, onRemove, onDuplicate, onUpdateMemo }
                 {item.memo !== '' ? 'メモを編集' : 'メモを追加'}
               </Button>
             )}
+            <Button
+              variant="subtle"
+              size="compact-sm"
+              aria-pressed={item.pinned}
+              aria-label={item.pinned ? `${item.title}のピン留めを解除` : `${item.title}をピン留め`}
+              onClick={() => onTogglePin(item.id)}
+            >
+              {item.pinned ? 'ピン留め解除' : 'ピン留め'}
+            </Button>
             <Button
               variant="subtle"
               size="compact-sm"

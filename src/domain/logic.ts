@@ -34,9 +34,11 @@ export function urgencyLevel(targetAt: number, now: number): UrgencyLevel {
   return 'normal';
 }
 
-// 期限の近い順に並べ、終了したものは後ろに置く。元の配列は変更しない。
+// ピン留め項目を先頭グループに置き、各グループ内は期限の近い順に並べ、
+// 終了したものはグループ内の後ろに置く。元の配列は変更しない。
 export function sortCountdowns(items: Countdown[], now: number): Countdown[] {
   return [...items].sort((a, b) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
     const aFinished = a.targetAt <= now;
     const bFinished = b.targetAt <= now;
     if (aFinished !== bFinished) return aFinished ? 1 : -1;
@@ -44,18 +46,31 @@ export function sortCountdowns(items: Countdown[], now: number): Countdown[] {
   });
 }
 
+// 指定した項目のピン留めを切り替える。対象がなければ一覧を変えない。元の配列は変更しない。
+export function toggleCountdownPin(items: Countdown[], id: string): Countdown[] {
+  if (!items.some((item) => item.id === id)) return items;
+  return items.map((item) => (item.id === id ? { ...item, pinned: !item.pinned } : item));
+}
+
 export function addCountdown(items: Countdown[], item: Countdown): Countdown[] {
   return [...items, { ...item, title: item.title.trim(), memo: item.memo.trim() }];
 }
 
 // 既存項目を複製する。目標日時はそのまま、タイトルに「のコピー」を付け、
-// 新しいIDで末尾に追加する。対象がなければ一覧を変えない。元の配列は変更しない。
+// 新しいIDで末尾に追加する。複製はピン留めを引き継がず未ピン留めになる。
+// 対象がなければ一覧を変えない。元の配列は変更しない。
 export function duplicateCountdown(items: Countdown[], id: string, newId: string): Countdown[] {
   const source = items.find((item) => item.id === id);
   if (!source) return items;
   return [
     ...items,
-    { id: newId, title: `${source.title}のコピー`, targetAt: source.targetAt, memo: source.memo },
+    {
+      id: newId,
+      title: `${source.title}のコピー`,
+      targetAt: source.targetAt,
+      memo: source.memo,
+      pinned: false,
+    },
   ];
 }
 

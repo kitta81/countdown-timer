@@ -36,7 +36,7 @@
 
 ## 4. 保存スキーマ
 
-- キーは `countdown-timer-items`、形式は `{ version: 2, items: [{ id, title, targetAt, memo }] }`（`SCHEMA_VERSION = 2`）。version 1（メモなし）は読み込み時にメモ空文字で移行する
+- キーは `countdown-timer-items`、形式は `{ version: 3, items: [{ id, title, targetAt, memo, pinned }] }`（`SCHEMA_VERSION = 3`）。version 1（メモなし）は読み込み時にメモ空文字・未ピン留めで、version 2（ピン留めなし）は未ピン留めで移行する
 - 読み込みは防御的に行う。壊れたJSON・未知のバージョンは空配列、不正な要素（型違い・空タイトル・非有限の日時）は除いて読み込む
 - スキーマを変えるときは AGENTS.md の「スキーマ変更の作法」に従い、旧形式からの移行とテストを入れる
 
