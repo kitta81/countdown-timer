@@ -11,7 +11,7 @@
 
 | ファイル                           | 主な公開物                                                                                                                                                                                                                   | 役割                                                                                                                                         |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/domain/types.ts`              | `Countdown` / `RemainingTime` / `UrgencyLevel`                                                                                                                                                                               | データの形の定義                                                                                                                             |
+| `src/domain/types.ts`              | `Countdown` / `RemainingTime` / `DisplayUnit` / `UrgencyLevel`                                                                                                                                                               | データの形の定義                                                                                                                             |
 | `src/domain/logic.ts`              | `remainingTime` / `formatRemaining` / `formatCopyText` / `urgencyLevel` / `sortCountdowns` / `addCountdown` / `duplicateCountdown` / `updateCountdownMemo` / `removeCountdown` / `removeFinishedCountdowns` / `formatTarget` | 残り時間の計算・整形、期限の近さの判定、並び替え、追加・複製・メモ更新・個別削除・終了項目の一括削除。すべて純粋関数で、現在時刻は引数で渡す |
 | `src/domain/storage.ts`            | `loadCountdowns` / `saveCountdowns` / `parseCountdowns`                                                                                                                                                                      | localStorage への保存・読み込みと、壊れたデータの防御                                                                                        |
 | `src/components/CountdownForm.tsx` | `CountdownForm`                                                                                                                                                                                                              | タイトル・目標日時・メモ（任意）の入力、検証、追加の通知                                                                                     |
@@ -30,7 +30,7 @@
 ## 3. 残り時間の計算
 
 - `remainingTime(targetAt, now)` が日・時・分・秒に分解する。1秒未満は切り上げ、期限ちょうど・超過は `finished` とする
-- 表示文字列は `formatRemaining` が作る。終了時は「終了」
+- 表示文字列は `formatRemaining(remaining, unit)` が作る。`unit` は `DisplayUnit`（`standard` は日・時間・分・秒の分解、それ以外はその単位の合計で端数切り上げ）。終了時は単位によらず「終了」。選択中の単位は `App` の state で持ち保存せず、`CountdownCard` へ渡して表示とコピー用テキスト（`formatCopyText(item, now, unit)`）の両方に使う
 - 期限の近さは `urgencyLevel(targetAt, now)` が段階（`finished` / `imminent`: 残り1時間以内 / `soon`: 残り24時間以内 / `normal`）で返す。閾値は「以内」（ちょうどを含む）。`CountdownCard` は段階に応じてバッジ（「まもなく」/「24時間以内」）とカード枠・残り時間の色を変える。色は Mantine のテーマ変数（`--mantine-color-red-6` / `--mantine-color-orange-6`）を使い、ダークモードでも破綻しないようにする
 - 目標日時の表示は `Intl.DateTimeFormat('ja-JP')` で整形する
 

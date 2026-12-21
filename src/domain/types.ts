@@ -18,6 +18,10 @@ export interface RemainingTime {
   seconds: number;
 }
 
+// 残り時間の表示単位。standard は日・時間・分・秒の分解表示、
+// それ以外はその単位の合計（端数は切り上げ）で表示する。
+export type DisplayUnit = 'standard' | 'days' | 'hours' | 'minutes' | 'seconds';
+
 // 期限の近さの段階。強調表示の判定に使う。
 // finished: 期限到達 / imminent: 残り1時間以内 / soon: 残り24時間以内 / normal: それ以外
 export type UrgencyLevel = 'finished' | 'imminent' | 'soon' | 'normal';

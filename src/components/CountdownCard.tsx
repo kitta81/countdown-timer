@@ -8,11 +8,12 @@ import {
   remainingTime,
   urgencyLevel,
 } from '../domain/logic';
-import type { Countdown, UrgencyLevel } from '../domain/types';
+import type { Countdown, DisplayUnit, UrgencyLevel } from '../domain/types';
 
 interface Props {
   item: Countdown;
   now: number;
+  displayUnit: DisplayUnit;
   onRemove: (id: string) => void;
   onDuplicate: (id: string) => void;
   onUpdateMemo: (id: string, memo: string) => void;
@@ -30,6 +31,7 @@ const URGENCY_STYLE: Partial<
 export function CountdownCard({
   item,
   now,
+  displayUnit,
   onRemove,
   onDuplicate,
   onUpdateMemo,
@@ -55,7 +57,7 @@ export function CountdownCard({
           {urgency && <Badge color={urgency.color}>{urgency.badge}</Badge>}
         </Group>
         <Text size="xl" fw={700} c={urgency?.color} aria-live="off">
-          {formatRemaining(remaining)}
+          {formatRemaining(remaining, displayUnit)}
         </Text>
         {editingMemo ? (
           <Stack gap="xs">
@@ -109,7 +111,7 @@ export function CountdownCard({
                   ? `${item.title}の残り日数をコピーしました`
                   : `${item.title}の残り日数をコピー`
               }
-              onClick={() => clipboard.copy(formatCopyText(item, now))}
+              onClick={() => clipboard.copy(formatCopyText(item, now, displayUnit))}
             >
               {clipboard.copied ? 'コピーしました' : 'コピー'}
             </Button>

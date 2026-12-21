@@ -1,4 +1,13 @@
-import { Button, Container, Group, MantineProvider, Stack, Text, Title } from '@mantine/core';
+import {
+  Button,
+  Container,
+  Group,
+  MantineProvider,
+  SegmentedControl,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { CountdownCard } from './components/CountdownCard';
 import { CountdownForm } from './components/CountdownForm';
@@ -12,11 +21,12 @@ import {
   updateCountdownMemo,
 } from './domain/logic';
 import { loadCountdowns, saveCountdowns } from './domain/storage';
-import type { Countdown } from './domain/types';
+import type { Countdown, DisplayUnit } from './domain/types';
 
 export default function App() {
   const [items, setItems] = useState<Countdown[]>(() => loadCountdowns());
   const [now, setNow] = useState(() => Date.now());
+  const [displayUnit, setDisplayUnit] = useState<DisplayUnit>('standard');
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -65,6 +75,24 @@ export default function App() {
             <Text c="dimmed">目標日時までの残り時間をリアルタイムで表示します。</Text>
           </div>
           <CountdownForm onAdd={handleAdd} />
+          <Group justify="space-between" align="center">
+            <Text size="sm" c="dimmed">
+              表示単位
+            </Text>
+            <SegmentedControl
+              aria-label="表示単位"
+              size="sm"
+              value={displayUnit}
+              onChange={(value) => setDisplayUnit(value as DisplayUnit)}
+              data={[
+                { label: '標準', value: 'standard' },
+                { label: '日', value: 'days' },
+                { label: '時間', value: 'hours' },
+                { label: '分', value: 'minutes' },
+                { label: '秒', value: 'seconds' },
+              ]}
+            />
+          </Group>
           <Group justify="flex-end">
             <Button
               variant="outline"
@@ -88,6 +116,7 @@ export default function App() {
                   key={item.id}
                   item={item}
                   now={now}
+                  displayUnit={displayUnit}
                   onRemove={handleRemove}
                   onDuplicate={handleDuplicate}
                   onUpdateMemo={handleUpdateMemo}

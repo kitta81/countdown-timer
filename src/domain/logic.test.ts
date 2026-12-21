@@ -80,9 +80,15 @@ describe('formatRemaining', () => {
   });
 
   it('ちょうどの値は切り上げず、終了時は単位によらず「終了」', () => {
-    expect(formatRemaining({ finished: false, days: 2, hours: 0, minutes: 0, seconds: 0 }, 'days')).toBe('あと2日');
-    expect(formatRemaining({ finished: false, days: 0, hours: 2, minutes: 0, seconds: 0 }, 'hours')).toBe('あと2時間');
-    expect(formatRemaining({ finished: true, days: 0, hours: 0, minutes: 0, seconds: 0 }, 'seconds')).toBe('終了');
+    expect(
+      formatRemaining({ finished: false, days: 2, hours: 0, minutes: 0, seconds: 0 }, 'days'),
+    ).toBe('あと2日');
+    expect(
+      formatRemaining({ finished: false, days: 0, hours: 2, minutes: 0, seconds: 0 }, 'hours'),
+    ).toBe('あと2時間');
+    expect(
+      formatRemaining({ finished: true, days: 0, hours: 0, minutes: 0, seconds: 0 }, 'seconds'),
+    ).toBe('終了');
   });
 });
 
@@ -189,7 +195,9 @@ describe('formatCopyText', () => {
   it('表示単位を指定するとコピー用テキストもその単位になる', () => {
     const now = new Date(2026, 0, 1, 0, 0).getTime();
     const target = new Date(2026, 0, 3, 4, 5).getTime();
-    expect(formatCopyText(item('a', target, '発売日'), now, 'hours')).toContain('発売日: あと53時間');
+    expect(formatCopyText(item('a', target, '発売日'), now, 'hours')).toContain(
+      '発売日: あと53時間',
+    );
   });
 
   it('終了時は終了と目標日時を含むテキストを作る', () => {
