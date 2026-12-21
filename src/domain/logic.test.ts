@@ -70,6 +70,26 @@ describe('formatRemaining', () => {
       '終了',
     );
   });
+
+  it('単一単位では合計をその単位で表示し、端数は切り上げる', () => {
+    const remaining = { finished: false, days: 1, hours: 12, minutes: 30, seconds: 30 };
+    expect(formatRemaining(remaining, 'days')).toBe('あと2日');
+    expect(formatRemaining(remaining, 'hours')).toBe('あと37時間');
+    expect(formatRemaining(remaining, 'minutes')).toBe('あと2191分');
+    expect(formatRemaining(remaining, 'seconds')).toBe('あと131430秒');
+  });
+
+  it('ちょうどの値は切り上げず、終了時は単位によらず「終了」', () => {
+    expect(
+      formatRemaining({ finished: false, days: 2, hours: 0, minutes: 0, seconds: 0 }, 'days'),
+    ).toBe('あと2日');
+    expect(
+      formatRemaining({ finished: false, days: 0, hours: 2, minutes: 0, seconds: 0 }, 'hours'),
+    ).toBe('あと2時間');
+    expect(
+      formatRemaining({ finished: true, days: 0, hours: 0, minutes: 0, seconds: 0 }, 'seconds'),
+    ).toBe('終了');
+  });
 });
 
 describe('sortCountdowns', () => {
@@ -170,6 +190,14 @@ describe('formatCopyText', () => {
     const text = formatCopyText(item('a', target, '発売日'), now);
     expect(text).toContain('発売日: あと2日 4時間 5分 0秒');
     expect(text).toContain('目標: 2026年1月3日');
+  });
+
+  it('表示単位を指定するとコピー用テキストもその単位になる', () => {
+    const now = new Date(2026, 0, 1, 0, 0).getTime();
+    const target = new Date(2026, 0, 3, 4, 5).getTime();
+    expect(formatCopyText(item('a', target, '発売日'), now, 'hours')).toContain(
+      '発売日: あと53時間',
+    );
   });
 
   it('終了時は終了と目標日時を含むテキストを作る', () => {

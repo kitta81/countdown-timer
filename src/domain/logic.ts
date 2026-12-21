@@ -1,4 +1,4 @@
-import type { Countdown, RemainingTime, UrgencyLevel } from './types';
+import type { Countdown, DisplayUnit, RemainingTime, UrgencyLevel } from './types';
 
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
@@ -20,9 +20,23 @@ export function remainingTime(targetAt: number, now: number): RemainingTime {
   return { finished: false, days, hours, minutes, seconds };
 }
 
-export function formatRemaining(remaining: RemainingTime): string {
+export function formatRemaining(remaining: RemainingTime, unit: DisplayUnit = 'standard'): string {
   if (remaining.finished) return '終了';
-  return `あと${remaining.days}日 ${remaining.hours}時間 ${remaining.minutes}分 ${remaining.seconds}秒`;
+  if (unit === 'standard') {
+    return `あと${remaining.days}日 ${remaining.hours}時間 ${remaining.minutes}分 ${remaining.seconds}秒`;
+  }
+  const totalSeconds =
+    ((remaining.days * 24 + remaining.hours) * 60 + remaining.minutes) * 60 + remaining.seconds;
+  switch (unit) {
+    case 'days':
+      return `あと${Math.ceil(totalSeconds / 86400)}日`;
+    case 'hours':
+      return `あと${Math.ceil(totalSeconds / 3600)}時間`;
+    case 'minutes':
+      return `あと${Math.ceil(totalSeconds / 60)}分`;
+    case 'seconds':
+      return `あと${totalSeconds}秒`;
+  }
 }
 
 // 期限の近さを段階で返す。閾値は「以内」（ちょうどを含む）で判定する。
@@ -102,7 +116,11 @@ export function formatTarget(targetAt: number): string {
 }
 
 // コピー用テキスト。タイトル・残り時間（終了時は「終了」）・目標日時を含む
-export function formatCopyText(item: Countdown, now: number): string {
-  const remaining = formatRemaining(remainingTime(item.targetAt, now));
+export function formatCopyText(
+  item: Countdown,
+  now: number,
+  unit: DisplayUnit = 'standard',
+): string {
+  const remaining = formatRemaining(remainingTime(item.targetAt, now), unit);
   return `${item.title}: ${remaining}（目標: ${formatTarget(item.targetAt)}）`;
 }

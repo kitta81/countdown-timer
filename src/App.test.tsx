@@ -40,6 +40,17 @@ describe('App', () => {
     expect(screen.getByText(/まだありません/)).toBeInTheDocument();
   });
 
+  it('表示単位を切り替えると残り時間の表示が変わる', async () => {
+    const user = userEvent.setup();
+    seed([{ id: 'future', title: '発売日', targetAt: Date.now() + 36 * 3600 * 1000 }]);
+    render(<App />);
+    expect(screen.getByText(/あと1日 1[12]時間/)).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: '時間' }));
+    expect(screen.getByText(/あと3[56]時間$/)).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: '標準' }));
+    expect(screen.getByText(/あと1日/)).toBeInTheDocument();
+  });
+
   it('保存済みのカウントダウンを復元し、残り時間と終了を表示する', () => {
     const now = Date.now();
     seed([
@@ -126,13 +137,13 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: '終了した項目を一括削除' })).toBeDisabled();
   });
 
-  it('コピーボタンで残り日数のテキストをコピーし、成功を表示する', async () => {
+  it('コピーボタンで残り時間のテキストをコピーし、成功を表示する', async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);
     stubClipboard(writeText);
     seed([{ id: 'a', title: '発売日', targetAt: Date.now() + 2 * 86_400_000 }]);
     render(<App />);
-    await user.click(screen.getByRole('button', { name: '発売日の残り日数をコピー' }));
+    await user.click(screen.getByRole('button', { name: '発売日の残り時間をコピー' }));
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(writeText.mock.calls[0][0]).toContain('発売日: あと');
     expect(writeText.mock.calls[0][0]).toContain('日');
@@ -145,7 +156,7 @@ describe('App', () => {
     stubClipboard(writeText);
     seed([{ id: 'a', title: '発売日', targetAt: Date.now() - 60_000 }]);
     render(<App />);
-    await user.click(screen.getByRole('button', { name: '発売日の残り日数をコピー' }));
+    await user.click(screen.getByRole('button', { name: '発売日の残り時間をコピー' }));
     expect(await screen.findByText('コピーできませんでした')).toBeVisible();
   });
 
