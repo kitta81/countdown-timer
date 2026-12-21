@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.8.0...countdown-timer-v0.9.0) (2026-12-21)
+
+
+### 新機能
+
+* 時間単位表示切り替えを追加する ([#31](https://github.com/kitta81/countdown-timer/issues/31)) ([75ced73](https://github.com/kitta81/countdown-timer/commit/75ced73aeff5446552d5b30731b61dcb56c612f5))
+
 ## [0.8.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.7.0...countdown-timer-v0.8.0) (2026-12-20)
 
 
