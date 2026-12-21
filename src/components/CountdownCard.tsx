@@ -108,8 +108,8 @@ export function CountdownCard({
               size="compact-sm"
               aria-label={
                 clipboard.copied
-                  ? `${item.title}の残り日数をコピーしました`
-                  : `${item.title}の残り日数をコピー`
+                  ? `${item.title}の残り時間をコピーしました`
+                  : `${item.title}の残り時間をコピー`
               }
               onClick={() => clipboard.copy(formatCopyText(item, now, displayUnit))}
             >

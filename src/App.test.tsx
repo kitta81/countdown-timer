@@ -137,13 +137,13 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: '終了した項目を一括削除' })).toBeDisabled();
   });
 
-  it('コピーボタンで残り日数のテキストをコピーし、成功を表示する', async () => {
+  it('コピーボタンで残り時間のテキストをコピーし、成功を表示する', async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);
     stubClipboard(writeText);
     seed([{ id: 'a', title: '発売日', targetAt: Date.now() + 2 * 86_400_000 }]);
     render(<App />);
-    await user.click(screen.getByRole('button', { name: '発売日の残り日数をコピー' }));
+    await user.click(screen.getByRole('button', { name: '発売日の残り時間をコピー' }));
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(writeText.mock.calls[0][0]).toContain('発売日: あと');
     expect(writeText.mock.calls[0][0]).toContain('日');
@@ -156,7 +156,7 @@ describe('App', () => {
     stubClipboard(writeText);
     seed([{ id: 'a', title: '発売日', targetAt: Date.now() - 60_000 }]);
     render(<App />);
-    await user.click(screen.getByRole('button', { name: '発売日の残り日数をコピー' }));
+    await user.click(screen.getByRole('button', { name: '発売日の残り時間をコピー' }));
     expect(await screen.findByText('コピーできませんでした')).toBeVisible();
   });
 
