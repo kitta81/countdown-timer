@@ -40,6 +40,17 @@ describe('App', () => {
     expect(screen.getByText(/まだありません/)).toBeInTheDocument();
   });
 
+  it('表示単位を切り替えると残り時間の表示が変わる', async () => {
+    const user = userEvent.setup();
+    seed([{ id: 'future', title: '発売日', targetAt: Date.now() + 36 * 3600 * 1000 }]);
+    render(<App />);
+    expect(screen.getByText(/あと1日 1[12]時間/)).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: '時間' }));
+    expect(screen.getByText(/あと3[56]時間$/)).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: '標準' }));
+    expect(screen.getByText(/あと1日/)).toBeInTheDocument();
+  });
+
   it('保存済みのカウントダウンを復元し、残り時間と終了を表示する', () => {
     const now = Date.now();
     seed([
