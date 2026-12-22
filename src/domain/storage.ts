@@ -1,3 +1,4 @@
+import { COUNTDOWN_COLORS } from './logic';
 import type { Countdown, CountdownColor } from './types';
 
 export const COUNTDOWNS_KEY = 'countdown-timer-items';
@@ -20,14 +21,8 @@ function hasValidBase(item: Record<string, unknown>): boolean {
   );
 }
 
-const COUNTDOWN_COLOR_VALUES: CountdownColor[] = [
-  'none',
-  'blue',
-  'green',
-  'yellow',
-  'red',
-  'violet',
-];
+// 色ラベルの定義は COUNTDOWN_COLORS（logic.ts）に一元化し、ここでは値だけを取り出す
+const COUNTDOWN_COLOR_VALUES: CountdownColor[] = COUNTDOWN_COLORS.map((c) => c.value);
 
 function isCountdownColor(value: unknown): value is CountdownColor {
   return typeof value === 'string' && COUNTDOWN_COLOR_VALUES.includes(value as CountdownColor);
