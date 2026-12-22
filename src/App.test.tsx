@@ -172,7 +172,7 @@ describe('App', () => {
       version: number;
       items: { id: string; title: string; targetAt: number }[];
     };
-    expect(saved.version).toBe(3);
+    expect(saved.version).toBe(4);
     expect(saved.items).toHaveLength(2);
     expect(saved.items[1].title).toBe('発売日のコピー');
     expect(saved.items[1].targetAt).toBe(targetAt);
@@ -202,9 +202,44 @@ describe('App', () => {
       version: number;
       items: { memo: string }[];
     };
-    expect(saved.version).toBe(3);
+    expect(saved.version).toBe(4);
     expect(saved.items[0].memo).toBe('持ち物: 水筒');
     expect(screen.getByLabelText('メモ（任意）')).toHaveValue('');
+  });
+
+  it('色ラベルを選んで追加でき、カードに表示され、保存される', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(screen.getByLabelText('タイトル'), '旅行');
+    fireEvent.change(screen.getByLabelText('目標日時'), {
+      target: { value: '2099-01-01T00:00' },
+    });
+    await user.click(screen.getByRole('combobox', { name: '色ラベル' }));
+    const option = screen
+      .getAllByRole('option', { hidden: true })
+      .find((el) => el.textContent === '青');
+    if (!option) throw new Error('青の選択肢が見つかりません');
+    fireEvent.click(option);
+    await user.click(screen.getByRole('button', { name: '追加' }));
+    expect(screen.getByText('青ラベル')).toBeInTheDocument();
+    const saved = JSON.parse(localStorage.getItem(COUNTDOWNS_KEY) ?? '{}') as {
+      version: number;
+      items: { color: string }[];
+    };
+    expect(saved.version).toBe(4);
+    expect(saved.items[0].color).toBe('blue');
+  });
+
+  it('色ラベルなしで追加するとラベルは表示されない', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(screen.getByLabelText('タイトル'), '旅行');
+    fireEvent.change(screen.getByLabelText('目標日時'), {
+      target: { value: '2099-01-01T00:00' },
+    });
+    await user.click(screen.getByRole('button', { name: '追加' }));
+    expect(screen.getByText('旅行')).toBeInTheDocument();
+    expect(screen.queryByText(/ラベル$/)).not.toBeInTheDocument();
   });
 
   it('保存済みのメモを復元して表示する', () => {
@@ -278,7 +313,7 @@ describe('App', () => {
       version: number;
       items: { id: string; pinned: boolean }[];
     };
-    expect(saved.version).toBe(3);
+    expect(saved.version).toBe(4);
     expect(saved.items.find((i) => i.id === 'far')?.pinned).toBe(true);
     await user.click(pinButton);
     expect(pinButton).toHaveAttribute('aria-pressed', 'false');
