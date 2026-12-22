@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.9.0...countdown-timer-v0.10.0) (2026-12-22)
+
+
+### 新機能
+
+* 項目ごとの色ラベルを追加する ([#34](https://github.com/kitta81/countdown-timer/issues/34)) ([73bb0f0](https://github.com/kitta81/countdown-timer/commit/73bb0f054bb8e30bfc70318487a86566cb1ad137))
+
 ## [0.9.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.8.0...countdown-timer-v0.9.0) (2026-12-21)
 
 
