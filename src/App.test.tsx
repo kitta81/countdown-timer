@@ -239,7 +239,7 @@ describe('App', () => {
     });
     await user.click(screen.getByRole('button', { name: '追加' }));
     expect(screen.getByText('旅行')).toBeInTheDocument();
-    expect(screen.queryByText(/ラベル$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^(青|緑|黄|赤|紫)ラベル$/)).not.toBeInTheDocument();
   });
 
   it('保存済みのメモを復元して表示する', () => {

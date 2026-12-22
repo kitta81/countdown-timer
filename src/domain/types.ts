@@ -7,7 +7,12 @@ export interface Countdown {
   memo: string;
   // ピン留め。一覧の先頭グループに固定表示する。
   pinned: boolean;
+  // 色ラベル。none はラベルなし。
+  color: CountdownColor;
 }
+
+// 項目ごとの色ラベル。none はラベルなし、それ以外は Mantine の色名に対応する。
+export type CountdownColor = 'none' | 'blue' | 'green' | 'yellow' | 'red' | 'violet';
 
 // 残り時間の分解結果。finished は期限到達（ちょうど含む）を表す。
 export interface RemainingTime {

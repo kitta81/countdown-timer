@@ -3,7 +3,14 @@ import { COUNTDOWNS_KEY, loadCountdowns, parseCountdowns, saveCountdowns } from 
 import type { Countdown } from './types';
 
 const items: Countdown[] = [
-  { id: 'a', title: '発売日', targetAt: 1_800_000_000_000, memo: '開場は9時', pinned: true, color: 'blue' },
+  {
+    id: 'a',
+    title: '発売日',
+    targetAt: 1_800_000_000_000,
+    memo: '開場は9時',
+    pinned: true,
+    color: 'blue',
+  },
   { id: 'b', title: '旅行', targetAt: 1_900_000_000_000, memo: '', pinned: false, color: 'none' },
 ];
 
@@ -56,7 +63,14 @@ describe('version 1 からの移行', () => {
       items: [{ id: 'a', title: '発売日', targetAt: 1_800_000_000_000 }],
     });
     expect(parseCountdowns(raw)).toEqual([
-      { id: 'a', title: '発売日', targetAt: 1_800_000_000_000, memo: '', pinned: false, color: 'none' },
+      {
+        id: 'a',
+        title: '発売日',
+        targetAt: 1_800_000_000_000,
+        memo: '',
+        pinned: false,
+        color: 'none',
+      },
     ]);
   });
 
@@ -81,7 +95,14 @@ describe('version 2 からの移行', () => {
       items: [{ id: 'a', title: '発売日', targetAt: 1_800_000_000_000, memo: '開場は9時' }],
     });
     expect(parseCountdowns(raw)).toEqual([
-      { id: 'a', title: '発売日', targetAt: 1_800_000_000_000, memo: '開場は9時', pinned: false, color: 'none' },
+      {
+        id: 'a',
+        title: '発売日',
+        targetAt: 1_800_000_000_000,
+        memo: '開場は9時',
+        pinned: false,
+        color: 'none',
+      },
     ]);
   });
 
