@@ -21,7 +21,7 @@ import {
   updateCountdownMemo,
 } from './domain/logic';
 import { loadCountdowns, saveCountdowns } from './domain/storage';
-import type { Countdown, DisplayUnit } from './domain/types';
+import type { Countdown, CountdownColor, DisplayUnit } from './domain/types';
 
 export default function App() {
   const [items, setItems] = useState<Countdown[]>(() => loadCountdowns());
@@ -37,9 +37,9 @@ export default function App() {
     saveCountdowns(items);
   }, [items]);
 
-  const handleAdd = (title: string, targetAt: number, memo: string) => {
+  const handleAdd = (title: string, targetAt: number, memo: string, color: CountdownColor) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    setItems((prev) => addCountdown(prev, { id, title, targetAt, memo, pinned: false }));
+    setItems((prev) => addCountdown(prev, { id, title, targetAt, memo, pinned: false, color }));
   };
 
   const handleUpdateMemo = (id: string, memo: string) => {

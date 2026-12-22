@@ -3,8 +3,15 @@ import { COUNTDOWNS_KEY, loadCountdowns, parseCountdowns, saveCountdowns } from 
 import type { Countdown } from './types';
 
 const items: Countdown[] = [
-  { id: 'a', title: '発売日', targetAt: 1_800_000_000_000, memo: '開場は9時', pinned: true },
-  { id: 'b', title: '旅行', targetAt: 1_900_000_000_000, memo: '', pinned: false },
+  {
+    id: 'a',
+    title: '発売日',
+    targetAt: 1_800_000_000_000,
+    memo: '開場は9時',
+    pinned: true,
+    color: 'blue',
+  },
+  { id: 'b', title: '旅行', targetAt: 1_900_000_000_000, memo: '', pinned: false, color: 'none' },
 ];
 
 function fakeStorage(initial: Record<string, string> = {}) {
@@ -20,7 +27,7 @@ function fakeStorage(initial: Record<string, string> = {}) {
 
 describe('parseCountdowns', () => {
   it('保存形式を読み戻す', () => {
-    expect(parseCountdowns(JSON.stringify({ version: 3, items }))).toEqual(items);
+    expect(parseCountdowns(JSON.stringify({ version: 4, items }))).toEqual(items);
   });
 
   it('null・壊れたJSON・想定外の形は空配列にする', () => {
@@ -28,19 +35,20 @@ describe('parseCountdowns', () => {
     expect(parseCountdowns('{broken')).toEqual([]);
     expect(parseCountdowns('"text"')).toEqual([]);
     expect(parseCountdowns(JSON.stringify({ version: 99, items }))).toEqual([]);
-    expect(parseCountdowns(JSON.stringify({ version: 3, items: 'x' }))).toEqual([]);
+    expect(parseCountdowns(JSON.stringify({ version: 4, items: 'x' }))).toEqual([]);
   });
 
   it('不正な要素だけを除いて読み込む', () => {
     const raw = JSON.stringify({
-      version: 3,
+      version: 4,
       items: [
         items[0],
-        { id: 1, title: 'x', targetAt: 1, memo: '', pinned: false },
-        { id: 'c', title: '', targetAt: 1, memo: '', pinned: false },
-        { id: 'd', title: 'y', targetAt: 'soon', memo: '', pinned: false },
-        { id: 'e', title: 'z', targetAt: 1, memo: 42, pinned: false },
-        { id: 'f', title: 'w', targetAt: 1, memo: '', pinned: 'yes' },
+        { id: 1, title: 'x', targetAt: 1, memo: '', pinned: false, color: 'none' },
+        { id: 'c', title: '', targetAt: 1, memo: '', pinned: false, color: 'none' },
+        { id: 'd', title: 'y', targetAt: 'soon', memo: '', pinned: false, color: 'none' },
+        { id: 'e', title: 'z', targetAt: 1, memo: 42, pinned: false, color: 'none' },
+        { id: 'f', title: 'w', targetAt: 1, memo: '', pinned: 'yes', color: 'none' },
+        { id: 'g', title: 'v', targetAt: 1, memo: '', pinned: false, color: 'pink' },
         null,
       ],
     });
@@ -55,7 +63,14 @@ describe('version 1 からの移行', () => {
       items: [{ id: 'a', title: '発売日', targetAt: 1_800_000_000_000 }],
     });
     expect(parseCountdowns(raw)).toEqual([
-      { id: 'a', title: '発売日', targetAt: 1_800_000_000_000, memo: '', pinned: false },
+      {
+        id: 'a',
+        title: '発売日',
+        targetAt: 1_800_000_000_000,
+        memo: '',
+        pinned: false,
+        color: 'none',
+      },
     ]);
   });
 
@@ -68,7 +83,7 @@ describe('version 1 からの移行', () => {
       ],
     });
     expect(parseCountdowns(raw)).toEqual([
-      { id: 'a', title: '発売日', targetAt: 1, memo: '', pinned: false },
+      { id: 'a', title: '発売日', targetAt: 1, memo: '', pinned: false, color: 'none' },
     ]);
   });
 });
@@ -80,7 +95,14 @@ describe('version 2 からの移行', () => {
       items: [{ id: 'a', title: '発売日', targetAt: 1_800_000_000_000, memo: '開場は9時' }],
     });
     expect(parseCountdowns(raw)).toEqual([
-      { id: 'a', title: '発売日', targetAt: 1_800_000_000_000, memo: '開場は9時', pinned: false },
+      {
+        id: 'a',
+        title: '発売日',
+        targetAt: 1_800_000_000_000,
+        memo: '開場は9時',
+        pinned: false,
+        color: 'none',
+      },
     ]);
   });
 
@@ -93,7 +115,7 @@ describe('version 2 からの移行', () => {
       ],
     });
     expect(parseCountdowns(raw)).toEqual([
-      { id: 'a', title: '発売日', targetAt: 1, memo: '', pinned: false },
+      { id: 'a', title: '発売日', targetAt: 1, memo: '', pinned: false, color: 'none' },
     ]);
   });
 });
@@ -108,5 +130,39 @@ describe('loadCountdowns / saveCountdowns', () => {
 
   it('未保存なら空配列を返す', () => {
     expect(loadCountdowns(fakeStorage())).toEqual([]);
+  });
+});
+
+describe('version 3 からの移行', () => {
+  it('色ラベルのない旧形式を色なしで読み込む', () => {
+    const raw = JSON.stringify({
+      version: 3,
+      items: [
+        { id: 'a', title: '発売日', targetAt: 1_800_000_000_000, memo: '開場は9時', pinned: true },
+      ],
+    });
+    expect(parseCountdowns(raw)).toEqual([
+      {
+        id: 'a',
+        title: '発売日',
+        targetAt: 1_800_000_000_000,
+        memo: '開場は9時',
+        pinned: true,
+        color: 'none',
+      },
+    ]);
+  });
+
+  it('旧形式でも不正な要素だけを除いて読み込む', () => {
+    const raw = JSON.stringify({
+      version: 3,
+      items: [
+        { id: 'a', title: '発売日', targetAt: 1, memo: '', pinned: false },
+        { id: 'b', title: '旅行', targetAt: 1, memo: '', pinned: 'yes' },
+      ],
+    });
+    expect(parseCountdowns(raw)).toEqual([
+      { id: 'a', title: '発売日', targetAt: 1, memo: '', pinned: false, color: 'none' },
+    ]);
   });
 });

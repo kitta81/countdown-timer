@@ -1,14 +1,17 @@
-import { Button, Group, Stack, Text, Textarea, TextInput } from '@mantine/core';
+import { Button, Group, Select, Stack, Text, Textarea, TextInput } from '@mantine/core';
 import { useState } from 'react';
+import { COUNTDOWN_COLORS } from '../domain/logic';
+import type { CountdownColor } from '../domain/types';
 
 interface Props {
-  onAdd: (title: string, targetAt: number, memo: string) => void;
+  onAdd: (title: string, targetAt: number, memo: string, color: CountdownColor) => void;
 }
 
 export function CountdownForm({ onAdd }: Props) {
   const [title, setTitle] = useState('');
   const [target, setTarget] = useState('');
   const [memo, setMemo] = useState('');
+  const [color, setColor] = useState<CountdownColor>('none');
   const [error, setError] = useState('');
 
   const handleSubmit = () => {
@@ -17,10 +20,11 @@ export function CountdownForm({ onAdd }: Props) {
       setError('タイトルと目標日時を入力してください');
       return;
     }
-    onAdd(title, targetAt, memo);
+    onAdd(title, targetAt, memo, color);
     setTitle('');
     setTarget('');
     setMemo('');
+    setColor('none');
     setError('');
   };
 
@@ -41,6 +45,13 @@ export function CountdownForm({ onAdd }: Props) {
         />
         <Button onClick={handleSubmit}>追加</Button>
       </Group>
+      <Select
+        label="色ラベル"
+        data={COUNTDOWN_COLORS}
+        value={color}
+        onChange={(value) => value && setColor(value as CountdownColor)}
+        allowDeselect={false}
+      />
       <Textarea
         label="メモ（任意）"
         placeholder="例: 持ち物、場所など"

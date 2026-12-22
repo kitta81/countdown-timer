@@ -2,6 +2,7 @@ import { Badge, Button, Card, Group, Stack, Text, Textarea, Title } from '@manti
 import { useState } from 'react';
 import { useClipboard } from '@mantine/hooks';
 import {
+  COUNTDOWN_COLORS,
   formatCopyText,
   formatRemaining,
   formatTarget,
@@ -42,6 +43,7 @@ export function CountdownCard({
   const remaining = remainingTime(item.targetAt, now);
   const urgency = URGENCY_STYLE[urgencyLevel(item.targetAt, now)];
   const clipboard = useClipboard();
+  const colorLabel = COUNTDOWN_COLORS.find((c) => c.value === item.color)?.label;
   return (
     <Card
       withBorder
@@ -52,6 +54,9 @@ export function CountdownCard({
       <Stack gap="xs">
         <Group justify="space-between" align="flex-start">
           <Title order={3}>{item.title}</Title>
+          {item.color !== 'none' && colorLabel && (
+            <Badge color={item.color}>{colorLabel}ラベル</Badge>
+          )}
           {item.pinned && <Badge color="yellow">ピン留め中</Badge>}
           {remaining.finished && <Badge color="gray">終了</Badge>}
           {urgency && <Badge color={urgency.color}>{urgency.badge}</Badge>}

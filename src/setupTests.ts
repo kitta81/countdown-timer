@@ -24,3 +24,8 @@ if (typeof window.ResizeObserver !== 'function') {
   }
   window.ResizeObserver = ResizeObserverStub;
 }
+
+// jsdom には scrollIntoView がなく、Mantine Select のドロップダウンが例外を出すため補う
+if (typeof Element.prototype.scrollIntoView !== 'function') {
+  Element.prototype.scrollIntoView = () => undefined;
+}

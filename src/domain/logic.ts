@@ -1,4 +1,14 @@
-import type { Countdown, DisplayUnit, RemainingTime, UrgencyLevel } from './types';
+import type { Countdown, CountdownColor, DisplayUnit, RemainingTime, UrgencyLevel } from './types';
+
+// 色ラベルの選択肢（値と表示名）。フォームの選択とカードのバッジ表示で使う。
+export const COUNTDOWN_COLORS: { value: CountdownColor; label: string }[] = [
+  { value: 'none', label: 'なし' },
+  { value: 'blue', label: '青' },
+  { value: 'green', label: '緑' },
+  { value: 'yellow', label: '黄' },
+  { value: 'red', label: '赤' },
+  { value: 'violet', label: '紫' },
+];
 
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
@@ -70,7 +80,7 @@ export function addCountdown(items: Countdown[], item: Countdown): Countdown[] {
   return [...items, { ...item, title: item.title.trim(), memo: item.memo.trim() }];
 }
 
-// 既存項目を複製する。目標日時はそのまま、タイトルに「のコピー」を付け、
+// 既存項目を複製する。目標日時・メモ・色ラベルはそのまま、タイトルに「のコピー」を付け、
 // 新しいIDで末尾に追加する。複製はピン留めを引き継がず未ピン留めになる。
 // 対象がなければ一覧を変えない。元の配列は変更しない。
 export function duplicateCountdown(items: Countdown[], id: string, newId: string): Countdown[] {
@@ -84,6 +94,7 @@ export function duplicateCountdown(items: Countdown[], id: string, newId: string
       targetAt: source.targetAt,
       memo: source.memo,
       pinned: false,
+      color: source.color,
     },
   ];
 }

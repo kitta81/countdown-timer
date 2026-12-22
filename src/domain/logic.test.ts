@@ -13,14 +13,22 @@ import {
   updateCountdownMemo,
   urgencyLevel,
 } from './logic';
-import type { Countdown } from './types';
+import type { Countdown, CountdownColor } from './types';
 
-const item = (id: string, targetAt: number, title = id, memo = '', pinned = false): Countdown => ({
+const item = (
+  id: string,
+  targetAt: number,
+  title = id,
+  memo = '',
+  pinned = false,
+  color: CountdownColor = 'none',
+): Countdown => ({
   id,
   title,
   targetAt,
   memo,
   pinned,
+  color,
 });
 
 describe('remainingTime', () => {
@@ -274,5 +282,14 @@ describe('toggleCountdownPin', () => {
   it('ピン留め項目を複製しても複製は未ピン留めになる', () => {
     const items = [item('a', 1_000, '発売日', '', true)];
     expect(duplicateCountdown(items, 'a', 'a-copy')[1]?.pinned).toBe(false);
+  });
+});
+
+describe('色ラベル', () => {
+  it('複製では色ラベルを引き継ぐ（ピン留めは引き継がない）', () => {
+    const items = [item('a', 1_000, '発売日', '', true, 'blue')];
+    const copy = duplicateCountdown(items, 'a', 'a-copy')[1];
+    expect(copy?.color).toBe('blue');
+    expect(copy?.pinned).toBe(false);
   });
 });
