@@ -323,4 +323,23 @@ describe('App', () => {
       '遠い予定',
     ]);
   });
+
+  it('検索欄でタイトル・メモにより項目を絞り込める', async () => {
+    const user = userEvent.setup();
+    const now = Date.now();
+    seed([
+      { id: 'a', title: '発売日', targetAt: now + 86400000, memo: 'ライブのチケット' },
+      { id: 'b', title: '会議', targetAt: now + 2 * 86400000, memo: '資料を準備' },
+    ]);
+    render(<App />);
+    const search = screen.getByRole('textbox', { name: '項目を検索' });
+    await user.type(search, 'ライブ');
+    expect(screen.getByText('発売日')).toBeInTheDocument();
+    expect(screen.queryByText('会議')).not.toBeInTheDocument();
+    await user.clear(search);
+    expect(screen.getByText('会議')).toBeInTheDocument();
+    await user.type(search, '存在しない言葉');
+    expect(screen.getByText(/検索条件に合う項目はありません/)).toBeInTheDocument();
+    expect(screen.queryByText('発売日')).not.toBeInTheDocument();
+  });
 });

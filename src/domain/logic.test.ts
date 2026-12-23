@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addCountdown,
   duplicateCountdown,
+  filterCountdowns,
   formatCopyText,
   formatRemaining,
   formatTarget,
@@ -291,5 +292,35 @@ describe('色ラベル', () => {
     const copy = duplicateCountdown(items, 'a', 'a-copy')[1];
     expect(copy?.color).toBe('blue');
     expect(copy?.pinned).toBe(false);
+  });
+});
+
+describe('filterCountdowns', () => {
+  const items = [
+    item('1', 1000, '発売日', 'ライブのチケット'),
+    item('2', 2000, '会議', '資料を準備'),
+    item('3', 3000, 'Release Party', ''),
+  ];
+
+  it('タイトルの部分一致で絞り込む', () => {
+    expect(filterCountdowns(items, '発売').map((i) => i.id)).toEqual(['1']);
+  });
+
+  it('メモの部分一致で絞り込む', () => {
+    expect(filterCountdowns(items, '資料').map((i) => i.id)).toEqual(['2']);
+  });
+
+  it('大文字小文字を区別せず、前後の空白は無視する', () => {
+    expect(filterCountdowns(items, '  release ').map((i) => i.id)).toEqual(['3']);
+  });
+
+  it('空文字・空白のみでは全件を返し、元の配列を変更しない', () => {
+    expect(filterCountdowns(items, '')).toEqual(items);
+    expect(filterCountdowns(items, '   ')).toEqual(items);
+    expect(items).toHaveLength(3);
+  });
+
+  it('該当がなければ空配列を返す', () => {
+    expect(filterCountdowns(items, '存在しない')).toEqual([]);
   });
 });
