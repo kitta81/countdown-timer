@@ -5,6 +5,7 @@ import {
   MantineProvider,
   SegmentedControl,
   Stack,
+  Switch,
   Text,
   TextInput,
   Title,
@@ -17,6 +18,7 @@ import {
   countFinishedCountdowns,
   duplicateCountdown,
   filterCountdowns,
+  filterPinnedCountdowns,
   removeCountdown,
   removeFinishedCountdowns,
   sortCountdowns,
@@ -31,6 +33,7 @@ export default function App() {
   const [now, setNow] = useState(() => Date.now());
   const [displayUnit, setDisplayUnit] = useState<DisplayUnit>('standard');
   const [searchQuery, setSearchQuery] = useState('');
+  const [pinnedOnly, setPinnedOnly] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -68,7 +71,8 @@ export default function App() {
   };
 
   const finishedCount = countFinishedCountdowns(items, now);
-  const filtered = filterCountdowns(items, searchQuery);
+  const searched = filterCountdowns(items, searchQuery);
+  const filtered = pinnedOnly ? filterPinnedCountdowns(searched) : searched;
   const visible = sortCountdowns(filtered, now);
 
   return (
@@ -80,13 +84,20 @@ export default function App() {
             <Text c="dimmed">目標日時までの残り時間をリアルタイムで表示します。</Text>
           </div>
           <CountdownForm onAdd={handleAdd} />
-          <TextInput
-            type="search"
-            aria-label="項目を検索"
-            placeholder="タイトル・メモで検索"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.currentTarget.value)}
-          />
+          <Stack gap="xs">
+            <TextInput
+              type="search"
+              aria-label="項目を検索"
+              placeholder="タイトル・メモで検索"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.currentTarget.value)}
+            />
+            <Switch
+              label="ピン留め項目のみ表示"
+              checked={pinnedOnly}
+              onChange={(event) => setPinnedOnly(event.currentTarget.checked)}
+            />
+          </Stack>
           <Group justify="space-between" align="center">
             <Text size="sm" c="dimmed">
               表示単位
@@ -125,7 +136,7 @@ export default function App() {
               カウントダウンはまだありません。上のフォームから追加してください。
             </Text>
           ) : visible.length === 0 ? (
-            <Text c="dimmed">検索条件に合う項目はありません。</Text>
+            <Text c="dimmed">表示条件に合う項目はありません。</Text>
           ) : (
             <Stack gap="md">
               {visible.map((item) => (

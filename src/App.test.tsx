@@ -339,7 +339,7 @@ describe('App', () => {
     await user.clear(search);
     expect(screen.getByText('会議')).toBeInTheDocument();
     await user.type(search, '存在しない言葉');
-    expect(screen.getByText(/検索条件に合う項目はありません/)).toBeInTheDocument();
+    expect(screen.getByText(/表示条件に合う項目はありません/)).toBeInTheDocument();
     expect(screen.queryByText('発売日')).not.toBeInTheDocument();
   });
 
@@ -356,5 +356,50 @@ describe('App', () => {
     seed([{ id: 'future', title: '発売日', targetAt: now + 86400000 }]);
     render(<App />);
     expect(screen.getByText('終了済み: 0件（全1件）')).toBeInTheDocument();
+  });
+
+  it('ピン留め項目のみ表示に切り替えられ、検索とも併用できる', async () => {
+    const user = userEvent.setup();
+    const now = Date.now();
+    const full = (id: string, title: string, pinned: boolean, memo = '') => ({
+      id,
+      title,
+      targetAt: now + 86400000,
+      memo,
+      pinned,
+      color: 'none',
+    });
+    localStorage.setItem(
+      COUNTDOWNS_KEY,
+      JSON.stringify({
+        version: 4,
+        items: [
+          full('a', '発売日', true, 'ライブ'),
+          full('b', '会議', false),
+          full('c', '旅行', true),
+        ],
+      }),
+    );
+    render(<App />);
+    const toggle = screen.getByRole('switch', { name: 'ピン留め項目のみ表示' });
+    await user.click(toggle);
+    expect(screen.getByText('発売日')).toBeInTheDocument();
+    expect(screen.getByText('旅行')).toBeInTheDocument();
+    expect(screen.queryByText('会議')).not.toBeInTheDocument();
+    await user.type(screen.getByRole('searchbox', { name: '項目を検索' }), 'ライブ');
+    expect(screen.getByText('発売日')).toBeInTheDocument();
+    expect(screen.queryByText('旅行')).not.toBeInTheDocument();
+    await user.clear(screen.getByRole('searchbox', { name: '項目を検索' }));
+    await user.click(toggle);
+    expect(screen.getByText('会議')).toBeInTheDocument();
+  });
+
+  it('ピン留めがない状態でピン留めのみ表示にすると該当なしと出る', async () => {
+    const user = userEvent.setup();
+    seed([{ id: 'a', title: '発売日', targetAt: Date.now() + 86400000 }]);
+    render(<App />);
+    await user.click(screen.getByRole('switch', { name: 'ピン留め項目のみ表示' }));
+    expect(screen.getByText(/表示条件に合う項目はありません/)).toBeInTheDocument();
+    expect(screen.queryByText('発売日')).not.toBeInTheDocument();
   });
 });
