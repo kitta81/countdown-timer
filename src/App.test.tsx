@@ -332,7 +332,7 @@ describe('App', () => {
       { id: 'b', title: '会議', targetAt: now + 2 * 86400000, memo: '資料を準備' },
     ]);
     render(<App />);
-    const search = screen.getByRole('textbox', { name: '項目を検索' });
+    const search = screen.getByRole('searchbox', { name: '項目を検索' });
     await user.type(search, 'ライブ');
     expect(screen.getByText('発売日')).toBeInTheDocument();
     expect(screen.queryByText('会議')).not.toBeInTheDocument();

@@ -67,8 +67,8 @@ export default function App() {
   };
 
   const finishedCount = items.filter((item) => item.targetAt <= now).length;
-  const sorted = sortCountdowns(items, now);
-  const visible = filterCountdowns(sorted, searchQuery);
+  const filtered = filterCountdowns(items, searchQuery);
+  const visible = sortCountdowns(filtered, now);
 
   return (
     <MantineProvider defaultColorScheme="auto">
@@ -80,6 +80,7 @@ export default function App() {
           </div>
           <CountdownForm onAdd={handleAdd} />
           <TextInput
+            type="search"
             aria-label="項目を検索"
             placeholder="タイトル・メモで検索"
             value={searchQuery}

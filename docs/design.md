@@ -25,7 +25,7 @@
 - 現在時刻 `now` を state で持ち、`setInterval` で1秒ごとに更新する。残り時間の表示はこの `now` から純粋関数で導出する
 - 一覧が変わるたびに localStorage へ保存する（`useEffect`）
 - 並び順は表示時に `sortCountdowns` で導出し、保存データ自体の順序は登録順のままにする
-- 検索語は `App` の state で持ち保存せず、表示時に `filterCountdowns(sorted, searchQuery)` でタイトル・メモの部分一致（大文字小文字を区別しない）に絞り込む。該当なしと0件は別のメッセージで区別する
+- 検索語は `App` の state で持ち保存せず、表示時に `filterCountdowns(items, searchQuery)` で絞り込んでから並べ替え、タイトル・メモの部分一致（大文字小文字を区別しない）に絞り込む。該当なしと0件は別のメッセージで区別する
 - 終了項目の件数は `now` から導出して一括削除ボタンに表示し、0件なら無効化する。一括削除は `removeFinishedCountdowns(items, now)` で期限ちょうど・期限超過だけを取り除く
 
 ## 3. 残り時間の計算
