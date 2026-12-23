@@ -135,3 +135,14 @@ export function formatCopyText(
   const remaining = formatRemaining(remainingTime(item.targetAt, now), unit);
   return `${item.title}: ${remaining}（目標: ${formatTarget(item.targetAt)}）`;
 }
+
+// タイトル・メモの部分一致で項目を絞り込む。大文字小文字は区別せず、
+// 検索語の前後の空白は無視する。空・空白のみなら全件を返す。元の配列は変更しない。
+export function filterCountdowns(items: Countdown[], query: string): Countdown[] {
+  const keyword = query.trim().toLowerCase();
+  if (keyword === '') return [...items];
+  return items.filter(
+    (item) =>
+      item.title.toLowerCase().includes(keyword) || item.memo.toLowerCase().includes(keyword),
+  );
+}

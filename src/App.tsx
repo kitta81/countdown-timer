@@ -6,6 +6,7 @@ import {
   SegmentedControl,
   Stack,
   Text,
+  TextInput,
   Title,
 } from '@mantine/core';
 import { useEffect, useState } from 'react';
@@ -14,6 +15,7 @@ import { CountdownForm } from './components/CountdownForm';
 import {
   addCountdown,
   duplicateCountdown,
+  filterCountdowns,
   removeCountdown,
   removeFinishedCountdowns,
   sortCountdowns,
@@ -27,6 +29,7 @@ export default function App() {
   const [items, setItems] = useState<Countdown[]>(() => loadCountdowns());
   const [now, setNow] = useState(() => Date.now());
   const [displayUnit, setDisplayUnit] = useState<DisplayUnit>('standard');
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -64,7 +67,8 @@ export default function App() {
   };
 
   const finishedCount = items.filter((item) => item.targetAt <= now).length;
-  const sorted = sortCountdowns(items, now);
+  const filtered = filterCountdowns(items, searchQuery);
+  const visible = sortCountdowns(filtered, now);
 
   return (
     <MantineProvider defaultColorScheme="auto">
@@ -75,6 +79,13 @@ export default function App() {
             <Text c="dimmed">目標日時までの残り時間をリアルタイムで表示します。</Text>
           </div>
           <CountdownForm onAdd={handleAdd} />
+          <TextInput
+            type="search"
+            aria-label="項目を検索"
+            placeholder="タイトル・メモで検索"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.currentTarget.value)}
+          />
           <Group justify="space-between" align="center">
             <Text size="sm" c="dimmed">
               表示単位
@@ -105,13 +116,15 @@ export default function App() {
               終了した項目を一括削除{finishedCount > 0 ? `（${finishedCount}件）` : ''}
             </Button>
           </Group>
-          {sorted.length === 0 ? (
+          {items.length === 0 ? (
             <Text c="dimmed">
               カウントダウンはまだありません。上のフォームから追加してください。
             </Text>
+          ) : visible.length === 0 ? (
+            <Text c="dimmed">検索条件に合う項目はありません。</Text>
           ) : (
             <Stack gap="md">
-              {sorted.map((item) => (
+              {visible.map((item) => (
                 <CountdownCard
                   key={item.id}
                   item={item}
