@@ -146,3 +146,8 @@ export function filterCountdowns(items: Countdown[], query: string): Countdown[]
       item.title.toLowerCase().includes(keyword) || item.memo.toLowerCase().includes(keyword),
   );
 }
+
+// 終了済み（期限ちょうど・期限超過）の項目数を数える。
+export function countFinishedCountdowns(items: Countdown[], now: number): number {
+  return items.filter((item) => item.targetAt <= now).length;
+}
