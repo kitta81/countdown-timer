@@ -4,6 +4,7 @@ import {
   countFinishedCountdowns,
   duplicateCountdown,
   filterCountdowns,
+  filterPinnedCountdowns,
   formatCopyText,
   formatRemaining,
   formatTarget,
@@ -335,5 +336,22 @@ describe('countFinishedCountdowns', () => {
   it('終了済みがなければ0、空配列でも0を返す', () => {
     expect(countFinishedCountdowns([item('future', 2000)], 1000)).toBe(0);
     expect(countFinishedCountdowns([], 1000)).toBe(0);
+  });
+});
+
+describe('filterPinnedCountdowns', () => {
+  it('ピン留め項目だけを返し、元の配列を変更しない', () => {
+    const items = [
+      item('1', 1000, 'a', '', true),
+      item('2', 2000, 'b', '', false),
+      item('3', 3000, 'c', '', true),
+    ];
+    expect(filterPinnedCountdowns(items).map((i) => i.id)).toEqual(['1', '3']);
+    expect(items).toHaveLength(3);
+  });
+
+  it('ピン留めがなければ空配列を返す', () => {
+    expect(filterPinnedCountdowns([item('1', 1000)])).toEqual([]);
+    expect(filterPinnedCountdowns([])).toEqual([]);
   });
 });
