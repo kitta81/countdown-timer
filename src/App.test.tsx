@@ -342,4 +342,19 @@ describe('App', () => {
     expect(screen.getByText(/検索条件に合う項目はありません/)).toBeInTheDocument();
     expect(screen.queryByText('発売日')).not.toBeInTheDocument();
   });
+
+  it('終了済み項目の件数を全件数とあわせて常時表示する', () => {
+    const now = Date.now();
+    seed([
+      { id: 'past1', title: '過ぎた予定1', targetAt: now - 60000 },
+      { id: 'past2', title: '過ぎた予定2', targetAt: now - 120000 },
+      { id: 'future', title: '発売日', targetAt: now + 86400000 },
+    ]);
+    const { unmount } = render(<App />);
+    expect(screen.getByText('終了済み: 2件（全3件）')).toBeInTheDocument();
+    unmount();
+    seed([{ id: 'future', title: '発売日', targetAt: now + 86400000 }]);
+    render(<App />);
+    expect(screen.getByText('終了済み: 0件（全1件）')).toBeInTheDocument();
+  });
 });

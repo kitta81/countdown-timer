@@ -14,6 +14,7 @@ import { CountdownCard } from './components/CountdownCard';
 import { CountdownForm } from './components/CountdownForm';
 import {
   addCountdown,
+  countFinishedCountdowns,
   duplicateCountdown,
   filterCountdowns,
   removeCountdown,
@@ -66,7 +67,7 @@ export default function App() {
     setItems((prev) => removeFinishedCountdowns(prev, now));
   };
 
-  const finishedCount = items.filter((item) => item.targetAt <= now).length;
+  const finishedCount = countFinishedCountdowns(items, now);
   const filtered = filterCountdowns(items, searchQuery);
   const visible = sortCountdowns(filtered, now);
 
@@ -104,7 +105,10 @@ export default function App() {
               ]}
             />
           </Group>
-          <Group justify="flex-end">
+          <Group justify="space-between" align="center">
+            <Text size="sm" c="dimmed">
+              終了済み: {finishedCount}件（全{items.length}件）
+            </Text>
             <Button
               variant="outline"
               color="red"

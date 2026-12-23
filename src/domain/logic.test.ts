@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addCountdown,
+  countFinishedCountdowns,
   duplicateCountdown,
   filterCountdowns,
   formatCopyText,
@@ -322,5 +323,17 @@ describe('filterCountdowns', () => {
 
   it('該当がなければ空配列を返す', () => {
     expect(filterCountdowns(items, '存在しない')).toEqual([]);
+  });
+});
+
+describe('countFinishedCountdowns', () => {
+  it('期限ちょうど・期限超過を終了済みとして数える', () => {
+    const items = [item('past', 999), item('exact', 1000), item('future', 1001)];
+    expect(countFinishedCountdowns(items, 1000)).toBe(2);
+  });
+
+  it('終了済みがなければ0、空配列でも0を返す', () => {
+    expect(countFinishedCountdowns([item('future', 2000)], 1000)).toBe(0);
+    expect(countFinishedCountdowns([], 1000)).toBe(0);
   });
 });
