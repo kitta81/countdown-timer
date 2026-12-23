@@ -149,5 +149,5 @@ export function filterCountdowns(items: Countdown[], query: string): Countdown[]
 
 // 終了済み（期限ちょうど・期限超過）の項目数を数える。
 export function countFinishedCountdowns(items: Countdown[], now: number): number {
-  return items.filter((item) => item.targetAt <= now).length;
+  return items.reduce((count, item) => (item.targetAt <= now ? count + 1 : count), 0);
 }
