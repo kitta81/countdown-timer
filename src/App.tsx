@@ -84,18 +84,20 @@ export default function App() {
             <Text c="dimmed">目標日時までの残り時間をリアルタイムで表示します。</Text>
           </div>
           <CountdownForm onAdd={handleAdd} />
-          <TextInput
-            type="search"
-            aria-label="項目を検索"
-            placeholder="タイトル・メモで検索"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.currentTarget.value)}
-          />
-          <Switch
-            label="ピン留め項目のみ表示"
-            checked={pinnedOnly}
-            onChange={(event) => setPinnedOnly(event.currentTarget.checked)}
-          />
+          <Stack gap="xs">
+            <TextInput
+              type="search"
+              aria-label="項目を検索"
+              placeholder="タイトル・メモで検索"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.currentTarget.value)}
+            />
+            <Switch
+              label="ピン留め項目のみ表示"
+              checked={pinnedOnly}
+              onChange={(event) => setPinnedOnly(event.currentTarget.checked)}
+            />
+          </Stack>
           <Group justify="space-between" align="center">
             <Text size="sm" c="dimmed">
               表示単位
