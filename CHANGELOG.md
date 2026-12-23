@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.11.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.10.0...countdown-timer-v0.11.0) (2026-12-23)
+
+
+### 新機能
+
+* タイトル・メモで項目を検索絞り込みできるようにする ([#37](https://github.com/kitta81/countdown-timer/issues/37)) ([868ae98](https://github.com/kitta81/countdown-timer/commit/868ae98204b6c598d71e571aed4921b360be519b))
+* ピン留め項目のみ表示する切り替えを追加する ([#42](https://github.com/kitta81/countdown-timer/issues/42)) ([5f84e58](https://github.com/kitta81/countdown-timer/commit/5f84e584eb07e33b0f0c9cec4f011d791a68f00d))
+* 終了済み項目の件数を常時表示する ([#39](https://github.com/kitta81/countdown-timer/issues/39)) ([b060d74](https://github.com/kitta81/countdown-timer/commit/b060d74e28bc98f7ed7f76fd45fef03d2c314491))
+
 ## [0.10.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.9.0...countdown-timer-v0.10.0) (2026-12-22)
 
 
