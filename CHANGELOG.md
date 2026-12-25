@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.12.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.11.0...countdown-timer-v0.12.0) (2026-12-25)
+
+
+### 新機能
+
+* ピン留め項目数を常時表示する ([#44](https://github.com/kitta81/countdown-timer/issues/44)) ([0b432e8](https://github.com/kitta81/countdown-timer/commit/0b432e8f9cff02404ad2927b6eb5b7ae4095fc1e))
+* 次に期限が来る項目を強調表示する ([#49](https://github.com/kitta81/countdown-timer/issues/49)) ([9c1d5d7](https://github.com/kitta81/countdown-timer/commit/9c1d5d7d935116f7b2c77eb4055a388003ce47fb))
+* 終了済み項目の割合を表示する ([#47](https://github.com/kitta81/countdown-timer/issues/47)) ([bca5058](https://github.com/kitta81/countdown-timer/commit/bca505873d161f511cf225ab81999489ad94fc92))
+
 ## [0.11.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.10.0...countdown-timer-v0.11.0) (2026-12-23)
 
 
