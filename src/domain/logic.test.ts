@@ -343,13 +343,12 @@ describe('countFinishedCountdowns', () => {
 
 describe('finishedCountdownPercent', () => {
   it('終了済みの割合を四捨五入した整数%で返す', () => {
-    const items = [item('past1', 999), item('past2', 1000), item('future', 2000)];
-    expect(finishedCountdownPercent(items, 1000)).toBe(67);
-    expect(finishedCountdownPercent([item('past', 1)], 1000)).toBe(100);
+    expect(finishedCountdownPercent(2, 3)).toBe(67);
+    expect(finishedCountdownPercent(1, 1)).toBe(100);
   });
   it('終了済みがなければ0、全0件でも0を返す', () => {
-    expect(finishedCountdownPercent([item('future', 2000)], 1000)).toBe(0);
-    expect(finishedCountdownPercent([], 1000)).toBe(0);
+    expect(finishedCountdownPercent(0, 1)).toBe(0);
+    expect(finishedCountdownPercent(0, 0)).toBe(0);
   });
 });
 

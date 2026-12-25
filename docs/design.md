@@ -26,7 +26,7 @@
 - 一覧が変わるたびに localStorage へ保存する（`useEffect`）
 - 並び順は表示時に `sortCountdowns` で導出し、保存データ自体の順序は登録順のままにする
 - 検索語とピン留めのみ表示の切り替えは `App` の state で持ち保存せず、表示時に `filterCountdowns(items, searchQuery)` と（オンのとき）`filterPinnedCountdowns` で絞り込んでから並べ替える。該当なしと0件は別のメッセージで区別する
-- 終了項目の件数は `countFinishedCountdowns(items, now)`、割合は `finishedCountdownPercent(items, now)`（四捨五入した整数%、全0件は0%）で導出し、一覧上部のサマリ（全件数付き、0件でも表示）と一括削除ボタンに表示し、0件ならボタンを無効化する。ピン留め項目の件数は `countPinnedCountdowns(items)` で導出し、一覧上部に常時表示する。サマリは検索絞り込みの影響を受けず全項目を対象にする。一括削除は `removeFinishedCountdowns(items, now)` で期限ちょうど・期限超過だけを取り除く
+- 終了項目の件数は `countFinishedCountdowns(items, now)`、割合は計算済みの件数から `finishedCountdownPercent(finishedCount, items.length)`（四捨五入した整数%、全0件は0%）で導出し、一覧上部のサマリ（全件数付き、0件でも表示）と一括削除ボタンに表示し、0件ならボタンを無効化する。ピン留め項目の件数は `countPinnedCountdowns(items)` で導出し、一覧上部に常時表示する。サマリは検索絞り込みの影響を受けず全項目を対象にする。一括削除は `removeFinishedCountdowns(items, now)` で期限ちょうど・期限超過だけを取り除く
 
 ## 3. 残り時間の計算
 

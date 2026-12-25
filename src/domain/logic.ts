@@ -153,9 +153,10 @@ export function countFinishedCountdowns(items: Countdown[], now: number): number
 }
 
 // 終了済み項目が全体に占める割合（%）。四捨五入した整数で、全0件は0。
-export function finishedCountdownPercent(items: Countdown[], now: number): number {
-  if (items.length === 0) return 0;
-  return Math.round((countFinishedCountdowns(items, now) / items.length) * 100);
+// 件数は呼び出し側で計算済みのものを渡す（毎秒の再描画で二重に数えないため）。
+export function finishedCountdownPercent(finishedCount: number, totalCount: number): number {
+  if (totalCount === 0) return 0;
+  return Math.round((finishedCount / totalCount) * 100);
 }
 
 // ピン留め項目の数を数える。

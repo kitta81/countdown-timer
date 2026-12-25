@@ -123,7 +123,7 @@ export default function App() {
             <Stack gap={0}>
               <Text size="sm" c="dimmed">
                 終了済み: {finishedCount}件（全{items.length}件・
-                {finishedCountdownPercent(items, now)}%）
+                {finishedCountdownPercent(finishedCount, items.length)}%）
               </Text>
               <Text size="sm" c="dimmed">
                 ピン留め: {pinnedCount}件
