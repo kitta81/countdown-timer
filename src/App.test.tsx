@@ -394,6 +394,21 @@ describe('App', () => {
     expect(screen.getByText('会議')).toBeInTheDocument();
   });
 
+  it('次に期限が来る項目にだけバッジを表示する', () => {
+    const now = Date.now();
+    seed([
+      { id: 'past', title: '過ぎた予定', targetAt: now - 60000 },
+      { id: 'far', title: '来月の予定', targetAt: now + 30 * 86400000 },
+      { id: 'near', title: '来週の予定', targetAt: now + 7 * 86400000 },
+    ]);
+    const { unmount } = render(<App />);
+    expect(screen.getAllByText('次に期限')).toHaveLength(1);
+    unmount();
+    seed([{ id: 'past', title: '過ぎた予定', targetAt: now - 60000 }]);
+    render(<App />);
+    expect(screen.queryByText('次に期限')).not.toBeInTheDocument();
+  });
+
   it('ピン留め項目数を常時表示する', () => {
     const now = Date.now();
     const full = (id: string, title: string, pinned: boolean) => ({

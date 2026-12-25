@@ -10,6 +10,7 @@ import {
   formatCopyText,
   formatRemaining,
   formatTarget,
+  nextCountdownId,
   remainingTime,
   removeCountdown,
   removeFinishedCountdowns,
@@ -338,6 +339,20 @@ describe('countFinishedCountdowns', () => {
   it('終了済みがなければ0、空配列でも0を返す', () => {
     expect(countFinishedCountdowns([item('future', 2000)], 1000)).toBe(0);
     expect(countFinishedCountdowns([], 1000)).toBe(0);
+  });
+});
+
+describe('nextCountdownId', () => {
+  it('未終了の中で最も期限が近い項目のIDを返す', () => {
+    const items = [item('past', 500), item('far', 9000), item('near', 2000)];
+    expect(nextCountdownId(items, 1000)).toBe('near');
+  });
+  it('同期限では登録順で先のものを返す', () => {
+    expect(nextCountdownId([item('a', 2000), item('b', 2000)], 1000)).toBe('a');
+  });
+  it('未終了がなければnullを返す', () => {
+    expect(nextCountdownId([item('past', 1000)], 1000)).toBeNull();
+    expect(nextCountdownId([], 1000)).toBeNull();
   });
 });
 
