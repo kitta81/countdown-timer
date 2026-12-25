@@ -152,6 +152,12 @@ export function countFinishedCountdowns(items: Countdown[], now: number): number
   return items.reduce((count, item) => (item.targetAt <= now ? count + 1 : count), 0);
 }
 
+// 終了済み項目が全体に占める割合（%）。四捨五入した整数で、全0件は0。
+export function finishedCountdownPercent(items: Countdown[], now: number): number {
+  if (items.length === 0) return 0;
+  return Math.round((countFinishedCountdowns(items, now) / items.length) * 100);
+}
+
 // ピン留め項目の数を数える。
 export function countPinnedCountdowns(items: Countdown[]): number {
   return items.reduce((count, item) => (item.pinned ? count + 1 : count), 0);
