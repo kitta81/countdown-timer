@@ -5,6 +5,7 @@ import {
   countPinnedCountdowns,
   duplicateCountdown,
   filterCountdowns,
+  finishedCountdownPercent,
   filterPinnedCountdowns,
   formatCopyText,
   formatRemaining,
@@ -337,6 +338,17 @@ describe('countFinishedCountdowns', () => {
   it('終了済みがなければ0、空配列でも0を返す', () => {
     expect(countFinishedCountdowns([item('future', 2000)], 1000)).toBe(0);
     expect(countFinishedCountdowns([], 1000)).toBe(0);
+  });
+});
+
+describe('finishedCountdownPercent', () => {
+  it('終了済みの割合を四捨五入した整数%で返す', () => {
+    expect(finishedCountdownPercent(2, 3)).toBe(67);
+    expect(finishedCountdownPercent(1, 1)).toBe(100);
+  });
+  it('終了済みがなければ0、全0件でも0を返す', () => {
+    expect(finishedCountdownPercent(0, 1)).toBe(0);
+    expect(finishedCountdownPercent(0, 0)).toBe(0);
   });
 });
 

@@ -20,6 +20,7 @@ import {
   duplicateCountdown,
   filterCountdowns,
   filterPinnedCountdowns,
+  finishedCountdownPercent,
   removeCountdown,
   removeFinishedCountdowns,
   sortCountdowns,
@@ -121,7 +122,8 @@ export default function App() {
           <Group justify="space-between" align="center">
             <Stack gap={0}>
               <Text size="sm" c="dimmed">
-                終了済み: {finishedCount}件（全{items.length}件）
+                終了済み: {finishedCount}件（全{items.length}件・
+                {finishedCountdownPercent(finishedCount, items.length)}%）
               </Text>
               <Text size="sm" c="dimmed">
                 ピン留め: {pinnedCount}件

@@ -351,11 +351,11 @@ describe('App', () => {
       { id: 'future', title: '発売日', targetAt: now + 86400000 },
     ]);
     const { unmount } = render(<App />);
-    expect(screen.getByText('終了済み: 2件（全3件）')).toBeInTheDocument();
+    expect(screen.getByText('終了済み: 2件（全3件・67%）')).toBeInTheDocument();
     unmount();
     seed([{ id: 'future', title: '発売日', targetAt: now + 86400000 }]);
     render(<App />);
-    expect(screen.getByText('終了済み: 0件（全1件）')).toBeInTheDocument();
+    expect(screen.getByText('終了済み: 0件（全1件・0%）')).toBeInTheDocument();
   });
 
   it('ピン留め項目のみ表示に切り替えられ、検索とも併用できる', async () => {
