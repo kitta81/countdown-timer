@@ -21,6 +21,7 @@ import {
   filterCountdowns,
   filterPinnedCountdowns,
   finishedCountdownPercent,
+  nextCountdownId,
   removeCountdown,
   removeFinishedCountdowns,
   sortCountdowns,
@@ -74,6 +75,7 @@ export default function App() {
 
   const finishedCount = countFinishedCountdowns(items, now);
   const pinnedCount = countPinnedCountdowns(items);
+  const nextId = nextCountdownId(items, now);
   const searched = filterCountdowns(items, searchQuery);
   const filtered = pinnedOnly ? filterPinnedCountdowns(searched) : searched;
   const visible = sortCountdowns(filtered, now);
@@ -154,6 +156,7 @@ export default function App() {
                   item={item}
                   now={now}
                   displayUnit={displayUnit}
+                  isNext={item.id === nextId}
                   onRemove={handleRemove}
                   onDuplicate={handleDuplicate}
                   onUpdateMemo={handleUpdateMemo}

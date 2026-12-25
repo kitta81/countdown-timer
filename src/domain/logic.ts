@@ -152,6 +152,17 @@ export function countFinishedCountdowns(items: Countdown[], now: number): number
   return items.reduce((count, item) => (item.targetAt <= now ? count + 1 : count), 0);
 }
 
+// 次に期限が来る項目（未終了の中で最も期限が近いもの）のIDを返す。
+// 同期限では登録順で先のもの。未終了がなければ null。
+export function nextCountdownId(items: Countdown[], now: number): string | null {
+  let next: Countdown | null = null;
+  for (const item of items) {
+    if (item.targetAt <= now) continue;
+    if (next === null || item.targetAt < next.targetAt) next = item;
+  }
+  return next?.id ?? null;
+}
+
 // 終了済み項目が全体に占める割合（%）。四捨五入した整数で、全0件は0。
 // 件数は呼び出し側で計算済みのものを渡す（毎秒の再描画で二重に数えないため）。
 export function finishedCountdownPercent(finishedCount: number, totalCount: number): number {
