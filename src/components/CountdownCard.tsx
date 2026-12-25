@@ -15,6 +15,7 @@ interface Props {
   item: Countdown;
   now: number;
   displayUnit: DisplayUnit;
+  isNext: boolean;
   onRemove: (id: string) => void;
   onDuplicate: (id: string) => void;
   onUpdateMemo: (id: string, memo: string) => void;
@@ -33,6 +34,7 @@ export function CountdownCard({
   item,
   now,
   displayUnit,
+  isNext,
   onRemove,
   onDuplicate,
   onUpdateMemo,
@@ -49,7 +51,13 @@ export function CountdownCard({
       withBorder
       padding="lg"
       radius="md"
-      style={urgency ? { borderColor: urgency.borderColor } : undefined}
+      style={
+        urgency
+          ? { borderColor: urgency.borderColor }
+          : isNext
+            ? { borderColor: 'var(--mantine-color-teal-6)' }
+            : undefined
+      }
     >
       <Stack gap="xs">
         <Group justify="space-between" align="flex-start">
@@ -60,6 +68,7 @@ export function CountdownCard({
           {item.pinned && <Badge color="yellow">ピン留め中</Badge>}
           {remaining.finished && <Badge color="gray">終了</Badge>}
           {urgency && <Badge color={urgency.color}>{urgency.badge}</Badge>}
+          {isNext && <Badge color="teal">次に期限</Badge>}
         </Group>
         <Text size="xl" fw={700} c={urgency?.color} aria-live="off">
           {formatRemaining(remaining, displayUnit)}
