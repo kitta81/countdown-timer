@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addCountdown,
   countFinishedCountdowns,
+  countPinnedCountdowns,
   duplicateCountdown,
   filterCountdowns,
   filterPinnedCountdowns,
@@ -336,6 +337,17 @@ describe('countFinishedCountdowns', () => {
   it('終了済みがなければ0、空配列でも0を返す', () => {
     expect(countFinishedCountdowns([item('future', 2000)], 1000)).toBe(0);
     expect(countFinishedCountdowns([], 1000)).toBe(0);
+  });
+});
+
+describe('countPinnedCountdowns', () => {
+  it('ピン留め項目だけを数える', () => {
+    const items = [item('1', 1000, 'a', '', true), item('2', 2000), item('3', 3000, 'c', '', true)];
+    expect(countPinnedCountdowns(items)).toBe(2);
+  });
+  it('ピン留めがなければ0、空配列でも0を返す', () => {
+    expect(countPinnedCountdowns([item('1', 1000)])).toBe(0);
+    expect(countPinnedCountdowns([])).toBe(0);
   });
 });
 
