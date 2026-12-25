@@ -16,6 +16,7 @@ import { CountdownForm } from './components/CountdownForm';
 import {
   addCountdown,
   countFinishedCountdowns,
+  countPinnedCountdowns,
   duplicateCountdown,
   filterCountdowns,
   filterPinnedCountdowns,
@@ -71,6 +72,7 @@ export default function App() {
   };
 
   const finishedCount = countFinishedCountdowns(items, now);
+  const pinnedCount = countPinnedCountdowns(items);
   const searched = filterCountdowns(items, searchQuery);
   const filtered = pinnedOnly ? filterPinnedCountdowns(searched) : searched;
   const visible = sortCountdowns(filtered, now);
@@ -117,9 +119,14 @@ export default function App() {
             />
           </Group>
           <Group justify="space-between" align="center">
-            <Text size="sm" c="dimmed">
-              終了済み: {finishedCount}件（全{items.length}件）
-            </Text>
+            <Stack gap={0}>
+              <Text size="sm" c="dimmed">
+                終了済み: {finishedCount}件（全{items.length}件）
+              </Text>
+              <Text size="sm" c="dimmed">
+                ピン留め: {pinnedCount}件
+              </Text>
+            </Stack>
             <Button
               variant="outline"
               color="red"

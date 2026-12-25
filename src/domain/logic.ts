@@ -152,6 +152,11 @@ export function countFinishedCountdowns(items: Countdown[], now: number): number
   return items.reduce((count, item) => (item.targetAt <= now ? count + 1 : count), 0);
 }
 
+// ピン留め項目の数を数える。
+export function countPinnedCountdowns(items: Countdown[]): number {
+  return items.reduce((count, item) => (item.pinned ? count + 1 : count), 0);
+}
+
 // ピン留め項目だけに絞り込む。元の配列は変更しない。
 export function filterPinnedCountdowns(items: Countdown[]): Countdown[] {
   return items.filter((item) => item.pinned);

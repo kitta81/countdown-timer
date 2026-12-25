@@ -397,9 +397,20 @@ describe('App', () => {
   it('ピン留め項目数を常時表示する', () => {
     const now = Date.now();
     const full = (id: string, title: string, pinned: boolean) => ({
-      id, title, targetAt: now + 86400000, memo: '', pinned, color: 'none',
+      id,
+      title,
+      targetAt: now + 86400000,
+      memo: '',
+      pinned,
+      color: 'none',
     });
-    localStorage.setItem(COUNTDOWNS_KEY, JSON.stringify({ version: 4, items: [full('a','発売日',true), full('b','会議',false), full('c','旅行',true)] }));
+    localStorage.setItem(
+      COUNTDOWNS_KEY,
+      JSON.stringify({
+        version: 4,
+        items: [full('a', '発売日', true), full('b', '会議', false), full('c', '旅行', true)],
+      }),
+    );
     const { unmount } = render(<App />);
     expect(screen.getByText('ピン留め: 2件')).toBeInTheDocument();
     unmount();
