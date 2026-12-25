@@ -403,6 +403,10 @@ describe('App', () => {
     ]);
     const { unmount } = render(<App />);
     expect(screen.getAllByText('次に期限')).toHaveLength(1);
+    const nearCard = screen.getByText('来週の予定').closest('.mantine-Card-root');
+    expect(nearCard).toHaveTextContent('次に期限');
+    const farCard = screen.getByText('来月の予定').closest('.mantine-Card-root');
+    expect(farCard).not.toHaveTextContent('次に期限');
     unmount();
     seed([{ id: 'past', title: '過ぎた予定', targetAt: now - 60000 }]);
     render(<App />);
