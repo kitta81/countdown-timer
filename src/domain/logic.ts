@@ -201,6 +201,6 @@ export function countCountdownsByColor(
   return COUNTDOWN_COLORS.map(({ value, label }) => ({
     value,
     label,
-    count: items.reduce((count, item) => (item.color === value ? count + 1 : count), 0),
+    count: items.filter((item) => item.color === value).length,
   }));
 }
