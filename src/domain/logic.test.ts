@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addCountdown,
+  countCountdownsByColor,
   countDueThisMonthCountdowns,
   countFinishedCountdowns,
   countPinnedCountdowns,
@@ -414,5 +415,30 @@ describe('countDueThisMonthCountdowns', () => {
       0,
     );
     expect(countDueThisMonthCountdowns([], now)).toBe(0);
+  });
+});
+
+describe('countCountdownsByColor', () => {
+  it('全色（なし含む）の件数を定義順に返し、合計が全件数と一致する', () => {
+    const items = [
+      item('1', 1000, 'a', '', false, 'blue'),
+      item('2', 2000, 'b', '', false, 'none'),
+      item('3', 3000, 'c', '', false, 'blue'),
+      item('4', 4000, 'd', '', false, 'red'),
+    ];
+    const counts = countCountdownsByColor(items);
+    expect(counts).toEqual([
+      { value: 'none', label: 'なし', count: 1 },
+      { value: 'blue', label: '青', count: 2 },
+      { value: 'green', label: '緑', count: 0 },
+      { value: 'yellow', label: '黄', count: 0 },
+      { value: 'red', label: '赤', count: 1 },
+      { value: 'violet', label: '紫', count: 0 },
+    ]);
+    expect(counts.reduce((sum, c) => sum + c.count, 0)).toBe(items.length);
+  });
+  it('空配列では全色0件を返す', () => {
+    expect(countCountdownsByColor([]).every((c) => c.count === 0)).toBe(true);
+    expect(countCountdownsByColor([])).toHaveLength(6);
   });
 });
