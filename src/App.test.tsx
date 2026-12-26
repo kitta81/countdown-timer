@@ -465,4 +465,33 @@ describe('App', () => {
     expect(screen.getByText('今月期限: 0件')).toBeInTheDocument();
     vi.useRealTimers();
   });
+
+  it('色ラベル別の項目数を常時表示する', () => {
+    const now = Date.now();
+    const full = (id: string, title: string, color: string) => ({
+      id,
+      title,
+      targetAt: now + 86400000,
+      memo: '',
+      pinned: false,
+      color,
+    });
+    localStorage.setItem(
+      COUNTDOWNS_KEY,
+      JSON.stringify({
+        version: 4,
+        items: [full('a', '発売日', 'blue'), full('b', '会議', 'none'), full('c', '旅行', 'blue')],
+      }),
+    );
+    const { unmount } = render(<App />);
+    expect(
+      screen.getByText('色ラベル別: なし1件・青2件・緑0件・黄0件・赤0件・紫0件'),
+    ).toBeInTheDocument();
+    unmount();
+    seed([{ id: 'a', title: '発売日', targetAt: now + 86400000 }]);
+    render(<App />);
+    expect(
+      screen.getByText('色ラベル別: なし1件・青0件・緑0件・黄0件・赤0件・紫0件'),
+    ).toBeInTheDocument();
+  });
 });
