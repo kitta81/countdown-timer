@@ -15,6 +15,7 @@ import { CountdownCard } from './components/CountdownCard';
 import { CountdownForm } from './components/CountdownForm';
 import {
   addCountdown,
+  countDueThisMonthCountdowns,
   countFinishedCountdowns,
   countPinnedCountdowns,
   duplicateCountdown,
@@ -75,6 +76,7 @@ export default function App() {
 
   const finishedCount = countFinishedCountdowns(items, now);
   const pinnedCount = countPinnedCountdowns(items);
+  const dueThisMonthCount = countDueThisMonthCountdowns(items, now);
   const nextId = nextCountdownId(items, now);
   const searched = filterCountdowns(items, searchQuery);
   const filtered = pinnedOnly ? filterPinnedCountdowns(searched) : searched;
@@ -129,6 +131,9 @@ export default function App() {
               </Text>
               <Text size="sm" c="dimmed">
                 ピン留め: {pinnedCount}件
+              </Text>
+              <Text size="sm" c="dimmed">
+                今月期限: {dueThisMonthCount}件
               </Text>
             </Stack>
             <Button

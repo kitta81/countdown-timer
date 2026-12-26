@@ -446,4 +446,23 @@ describe('App', () => {
     expect(screen.getByText(/表示条件に合う項目はありません/)).toBeInTheDocument();
     expect(screen.queryByText('発売日')).not.toBeInTheDocument();
   });
+
+  it('期限が今月の項目数を常時表示する', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 15));
+    const thisMonth = new Date(2026, 11, 15).getTime();
+    const nextMonth = new Date(2027, 0, 15).getTime();
+    seed([
+      { id: 'a', title: '今月の予定', targetAt: thisMonth },
+      { id: 'b', title: '今月の予定2', targetAt: thisMonth },
+      { id: 'c', title: '来月の予定', targetAt: nextMonth },
+    ]);
+    const { unmount } = render(<App />);
+    expect(screen.getByText('今月期限: 2件')).toBeInTheDocument();
+    unmount();
+    seed([{ id: 'c', title: '来月の予定', targetAt: nextMonth }]);
+    render(<App />);
+    expect(screen.getByText('今月期限: 0件')).toBeInTheDocument();
+    vi.useRealTimers();
+  });
 });
