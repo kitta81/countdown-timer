@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.13.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.12.0...countdown-timer-v0.13.0) (2026-12-26)
+
+
+### 新機能
+
+* 期限が今月の項目数を表示する ([#51](https://github.com/kitta81/countdown-timer/issues/51)) ([d769a37](https://github.com/kitta81/countdown-timer/commit/d769a379eb7b284dda671e302334c384a990a445))
+* 色ラベル別の項目数を表示する ([#54](https://github.com/kitta81/countdown-timer/issues/54)) ([48be842](https://github.com/kitta81/countdown-timer/commit/48be842341f7d56a10cbdc78ae653687ebb4782c))
+
 ## [0.12.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.11.0...countdown-timer-v0.12.0) (2026-12-25)
 
 
