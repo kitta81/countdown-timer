@@ -179,3 +179,16 @@ export function countPinnedCountdowns(items: Countdown[]): number {
 export function filterPinnedCountdowns(items: Countdown[]): Countdown[] {
   return items.filter((item) => item.pinned);
 }
+
+// 期限が現在時刻と同じ年月（ローカル時刻）にある項目数を数える。
+// 終了済みかどうかは問わず、今月中の期限はすべて数える。
+export function countDueThisMonthCountdowns(items: Countdown[], now: number): number {
+  const current = new Date(now);
+  return items.reduce((count, item) => {
+    const target = new Date(item.targetAt);
+    return target.getFullYear() === current.getFullYear() &&
+      target.getMonth() === current.getMonth()
+      ? count + 1
+      : count;
+  }, 0);
+}

@@ -410,7 +410,9 @@ describe('countDueThisMonthCountdowns', () => {
   });
   it('今月期限がなければ0、空配列でも0を返す', () => {
     const now = new Date(2026, 11, 27).getTime();
-    expect(countDueThisMonthCountdowns([item('next', new Date(2027, 0, 15).getTime())], now)).toBe(0);
+    expect(countDueThisMonthCountdowns([item('next', new Date(2027, 0, 15).getTime())], now)).toBe(
+      0,
+    );
     expect(countDueThisMonthCountdowns([], now)).toBe(0);
   });
 });
