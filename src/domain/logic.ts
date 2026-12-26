@@ -193,3 +193,14 @@ export function countDueThisMonthCountdowns(items: Countdown[], now: number): nu
       : count;
   }, 0);
 }
+
+// 色ラベル別の項目数を、色ラベルの定義順（なし含む全色）で返す。
+export function countCountdownsByColor(
+  items: Countdown[],
+): { value: CountdownColor; label: string; count: number }[] {
+  return COUNTDOWN_COLORS.map(({ value, label }) => ({
+    value,
+    label,
+    count: items.reduce((count, item) => (item.color === value ? count + 1 : count), 0),
+  }));
+}
