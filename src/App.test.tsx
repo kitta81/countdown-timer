@@ -448,9 +448,10 @@ describe('App', () => {
   });
 
   it('期限が今月の項目数を常時表示する', () => {
-    const now = new Date();
-    const thisMonth = new Date(now.getFullYear(), now.getMonth(), 15).getTime();
-    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 15).getTime();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 15));
+    const thisMonth = new Date(2026, 11, 15).getTime();
+    const nextMonth = new Date(2027, 0, 15).getTime();
     seed([
       { id: 'a', title: '今月の予定', targetAt: thisMonth },
       { id: 'b', title: '今月の予定2', targetAt: thisMonth },
@@ -462,5 +463,6 @@ describe('App', () => {
     seed([{ id: 'c', title: '来月の予定', targetAt: nextMonth }]);
     render(<App />);
     expect(screen.getByText('今月期限: 0件')).toBeInTheDocument();
+    vi.useRealTimers();
   });
 });

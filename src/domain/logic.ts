@@ -184,10 +184,11 @@ export function filterPinnedCountdowns(items: Countdown[]): Countdown[] {
 // 終了済みかどうかは問わず、今月中の期限はすべて数える。
 export function countDueThisMonthCountdowns(items: Countdown[], now: number): number {
   const current = new Date(now);
+  const currentYear = current.getFullYear();
+  const currentMonth = current.getMonth();
   return items.reduce((count, item) => {
     const target = new Date(item.targetAt);
-    return target.getFullYear() === current.getFullYear() &&
-      target.getMonth() === current.getMonth()
+    return target.getFullYear() === currentYear && target.getMonth() === currentMonth
       ? count + 1
       : count;
   }, 0);
