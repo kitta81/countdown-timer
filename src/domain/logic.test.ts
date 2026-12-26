@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addCountdown,
+  countDueThisMonthCountdowns,
   countFinishedCountdowns,
   countPinnedCountdowns,
   duplicateCountdown,
@@ -392,5 +393,24 @@ describe('filterPinnedCountdowns', () => {
   it('ピン留めがなければ空配列を返す', () => {
     expect(filterPinnedCountdowns([item('1', 1000)])).toEqual([]);
     expect(filterPinnedCountdowns([])).toEqual([]);
+  });
+});
+
+describe('countDueThisMonthCountdowns', () => {
+  it('今月の月初・月末を数え、前月・翌月・翌年同月は数えない', () => {
+    const now = new Date(2026, 11, 27, 12, 0, 0).getTime();
+    const items = [
+      item('month-start', new Date(2026, 11, 1, 0, 0, 0).getTime()),
+      item('month-end', new Date(2026, 11, 31, 23, 59, 59).getTime()),
+      item('prev-month', new Date(2026, 10, 30, 23, 59, 59).getTime()),
+      item('next-month', new Date(2027, 0, 1, 0, 0, 0).getTime()),
+      item('next-year-same-month', new Date(2027, 11, 15).getTime()),
+    ];
+    expect(countDueThisMonthCountdowns(items, now)).toBe(2);
+  });
+  it('今月期限がなければ0、空配列でも0を返す', () => {
+    const now = new Date(2026, 11, 27).getTime();
+    expect(countDueThisMonthCountdowns([item('next', new Date(2027, 0, 15).getTime())], now)).toBe(0);
+    expect(countDueThisMonthCountdowns([], now)).toBe(0);
   });
 });
