@@ -194,6 +194,19 @@ export function countDueThisMonthCountdowns(items: Countdown[], now: number): nu
   }, 0);
 }
 
+// 期限が現在時刻の翌年月（ローカル時刻）にある項目数を数える。
+// 12月の翌月は翌年1月。終了済みかどうかは問わず、来月中の期限はすべて数える。
+export function countDueNextMonthCountdowns(items: Countdown[], now: number): number {
+  const current = new Date(now);
+  const next = new Date(current.getFullYear(), current.getMonth() + 1, 1);
+  const nextYear = next.getFullYear();
+  const nextMonth = next.getMonth();
+  return items.reduce((count, item) => {
+    const target = new Date(item.targetAt);
+    return target.getFullYear() === nextYear && target.getMonth() === nextMonth ? count + 1 : count;
+  }, 0);
+}
+
 // 色ラベル別の項目数を、色ラベルの定義順（なし含む全色）で返す。
 export function countCountdownsByColor(
   items: Countdown[],
