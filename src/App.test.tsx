@@ -459,10 +459,12 @@ describe('App', () => {
     ]);
     const { unmount } = render(<App />);
     expect(screen.getByText('今月期限: 2件')).toBeInTheDocument();
+    expect(screen.getByText('来月期限: 1件')).toBeInTheDocument();
     unmount();
     seed([{ id: 'c', title: '来月の予定', targetAt: nextMonth }]);
     render(<App />);
     expect(screen.getByText('今月期限: 0件')).toBeInTheDocument();
+    expect(screen.getByText('来月期限: 1件')).toBeInTheDocument();
     vi.useRealTimers();
   });
 
