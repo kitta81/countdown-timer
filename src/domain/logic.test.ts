@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addCountdown,
   countCountdownsByColor,
+  countDueNextMonthCountdowns,
   countDueThisMonthCountdowns,
   countFinishedCountdowns,
   countPinnedCountdowns,
@@ -440,5 +441,26 @@ describe('countCountdownsByColor', () => {
   it('空配列では全色0件を返す', () => {
     expect(countCountdownsByColor([]).every((c) => c.count === 0)).toBe(true);
     expect(countCountdownsByColor([])).toHaveLength(6);
+  });
+});
+
+describe('countDueNextMonthCountdowns', () => {
+  it('来月の月初・月末を数え、今月・再来月・翌年同月は数えない（12月→翌年1月）', () => {
+    const now = new Date(2026, 11, 27, 12, 0, 0).getTime();
+    const items = [
+      item('next-start', new Date(2027, 0, 1, 0, 0, 0).getTime()),
+      item('next-end', new Date(2027, 0, 31, 23, 59, 59).getTime()),
+      item('this-month', new Date(2026, 11, 31).getTime()),
+      item('month-after-next', new Date(2027, 1, 1).getTime()),
+      item('next-year-same-month', new Date(2028, 0, 15).getTime()),
+    ];
+    expect(countDueNextMonthCountdowns(items, now)).toBe(2);
+  });
+  it('来月期限がなければ0、空配列でも0を返す', () => {
+    const now = new Date(2026, 5, 15).getTime();
+    expect(countDueNextMonthCountdowns([item('this', new Date(2026, 5, 20).getTime())], now)).toBe(
+      0,
+    );
+    expect(countDueNextMonthCountdowns([], now)).toBe(0);
   });
 });
