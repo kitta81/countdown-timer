@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.13.0...countdown-timer-v0.14.0) (2026-12-27)
+
+
+### 新機能
+
+* 期限が来月の項目数を表示する ([#56](https://github.com/kitta81/countdown-timer/issues/56)) ([b7b1af6](https://github.com/kitta81/countdown-timer/commit/b7b1af649662e92f92f3a8adbc4c6567b4e92a1b))
+
 ## [0.13.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.12.0...countdown-timer-v0.13.0) (2026-12-26)
 
 
