@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addCountdown,
+  averageRemainingDays,
   countCountdownsByColor,
   countDueNextMonthCountdowns,
   countDueThisMonthCountdowns,
@@ -481,5 +482,27 @@ describe('countDueThisYearCountdowns', () => {
     const now = new Date(2026, 5, 15).getTime();
     expect(countDueThisYearCountdowns([item('next', new Date(2027, 0, 15).getTime())], now)).toBe(0);
     expect(countDueThisYearCountdowns([], now)).toBe(0);
+  });
+});
+
+describe('averageRemainingDays', () => {
+  const DAY = 86400000;
+  it('未終了項目の残り日数（実時間差の日換算）の平均を返す', () => {
+    const now = new Date(2026, 11, 27, 12, 0, 0).getTime();
+    expect(averageRemainingDays([item('a', now + DAY), item('b', now + 3 * DAY)], now)).toBe(2);
+    expect(
+      averageRemainingDays([item('a', now + DAY / 2), item('b', now + 1.5 * DAY)], now),
+    ).toBe(1);
+  });
+  it('終了済み・期限ちょうどは含めず、未終了がなければnullを返す', () => {
+    const now = new Date(2026, 11, 27, 12, 0, 0).getTime();
+    expect(
+      averageRemainingDays(
+        [item('past', now - DAY), item('exact', now), item('future', now + 2 * DAY)],
+        now,
+      ),
+    ).toBe(2);
+    expect(averageRemainingDays([item('past', now - DAY)], now)).toBeNull();
+    expect(averageRemainingDays([], now)).toBeNull();
   });
 });
