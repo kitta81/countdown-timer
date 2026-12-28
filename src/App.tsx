@@ -19,6 +19,7 @@ import {
   countCountdownsByColor,
   countDueNextMonthCountdowns,
   countDueThisMonthCountdowns,
+  countDueThisWeekCountdowns,
   countDueThisYearCountdowns,
   countFinishedCountdowns,
   countPinnedCountdowns,
@@ -81,6 +82,7 @@ export default function App() {
   const finishedCount = countFinishedCountdowns(items, now);
   const pinnedCount = countPinnedCountdowns(items);
   const dueThisMonthCount = countDueThisMonthCountdowns(items, now);
+  const dueThisWeekCount = countDueThisWeekCountdowns(items, now);
   const dueNextMonthCount = countDueNextMonthCountdowns(items, now);
   const dueThisYearCount = countDueThisYearCountdowns(items, now);
   const averageRemaining = averageRemainingDays(items, now);
@@ -139,6 +141,9 @@ export default function App() {
               </Text>
               <Text size="sm" c="dimmed">
                 ピン留め: {pinnedCount}件
+              </Text>
+              <Text size="sm" c="dimmed">
+                今週期限: {dueThisWeekCount}件
               </Text>
               <Text size="sm" c="dimmed">
                 今月期限: {dueThisMonthCount}件

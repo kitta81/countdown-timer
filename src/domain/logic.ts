@@ -238,3 +238,27 @@ export function averageRemainingDays(items: Countdown[], now: number): number | 
   const totalDays = remaining.reduce((sum, item) => sum + (item.targetAt - now) / DAY_MS, 0);
   return totalDays / remaining.length;
 }
+
+// 期限が今週（月曜始まり、ローカル時刻）にある項目数を数える。
+// 月曜0:00以上・翌月曜0:00未満を今週とし、日曜はその週の最終日。
+// 終了済みかどうかは問わず、今週中の期限はすべて数える。
+export function countDueThisWeekCountdowns(items: Countdown[], now: number): number {
+  const current = new Date(now);
+  const day = current.getDay(); // 0=日曜
+  const diffToMonday = day === 0 ? -6 : 1 - day;
+  const startMs = new Date(
+    current.getFullYear(),
+    current.getMonth(),
+    current.getDate() + diffToMonday,
+  ).getTime();
+  const endDate = new Date(startMs);
+  const endMs = new Date(
+    endDate.getFullYear(),
+    endDate.getMonth(),
+    endDate.getDate() + 7,
+  ).getTime();
+  return items.reduce(
+    (count, item) => (item.targetAt >= startMs && item.targetAt < endMs ? count + 1 : count),
+    0,
+  );
+}
