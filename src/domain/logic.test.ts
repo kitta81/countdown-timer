@@ -5,6 +5,7 @@ import {
   countCountdownsByColor,
   countDueNextMonthCountdowns,
   countDueThisMonthCountdowns,
+  countDueThisWeekCountdowns,
   countDueThisYearCountdowns,
   countFinishedCountdowns,
   countPinnedCountdowns,
@@ -504,5 +505,33 @@ describe('averageRemainingDays', () => {
     ).toBe(2);
     expect(averageRemainingDays([item('past', now - DAY)], now)).toBeNull();
     expect(averageRemainingDays([], now)).toBeNull();
+  });
+});
+
+describe('countDueThisWeekCountdowns', () => {
+  it('今週（月曜始まり）の初日・最終日を数え、前週・翌週は数えない', () => {
+    // 2026-12-30 は水曜。今週は 12/28（月）〜 2027-01-03（日）
+    const now = new Date(2026, 11, 30, 12, 0, 0).getTime();
+    const items = [
+      item('week-start', new Date(2026, 11, 28, 0, 0, 0).getTime()),
+      item('week-end', new Date(2027, 0, 3, 23, 59, 59).getTime()),
+      item('prev-week', new Date(2026, 11, 27, 23, 59, 59).getTime()),
+      item('next-week', new Date(2027, 0, 4, 0, 0, 0).getTime()),
+    ];
+    expect(countDueThisWeekCountdowns(items, now)).toBe(2);
+  });
+  it('日曜が現在時刻でも直前の月曜始まりの週で数える', () => {
+    // 2027-01-03 は日曜。今週は 2026-12-28（月）始まり
+    const now = new Date(2027, 0, 3, 12, 0, 0).getTime();
+    const items = [
+      item('monday', new Date(2026, 11, 28, 10, 0, 0).getTime()),
+      item('next-monday', new Date(2027, 0, 4, 10, 0, 0).getTime()),
+    ];
+    expect(countDueThisWeekCountdowns(items, now)).toBe(1);
+  });
+  it('今週期限がなければ0、空配列でも0を返す', () => {
+    const now = new Date(2026, 11, 30).getTime();
+    expect(countDueThisWeekCountdowns([item('next', new Date(2027, 0, 10).getTime())], now)).toBe(0);
+    expect(countDueThisWeekCountdowns([], now)).toBe(0);
   });
 });

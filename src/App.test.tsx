@@ -504,6 +504,24 @@ describe('App', () => {
     vi.useRealTimers();
   });
 
+  it('期限が今週の項目数を常時表示する', () => {
+    vi.useFakeTimers();
+    // 2026-12-30 は水曜。今週は 12/28（月）〜 2027-01-03（日）
+    vi.setSystemTime(new Date(2026, 11, 30, 12, 0, 0));
+    seed([
+      { id: 'a', title: '今週の予定', targetAt: new Date(2026, 11, 28, 10, 0, 0).getTime() },
+      { id: 'b', title: '今週の予定2', targetAt: new Date(2027, 0, 3, 10, 0, 0).getTime() },
+      { id: 'c', title: '来週の予定', targetAt: new Date(2027, 0, 4, 10, 0, 0).getTime() },
+    ]);
+    const { unmount } = render(<App />);
+    expect(screen.getByText('今週期限: 2件')).toBeInTheDocument();
+    unmount();
+    seed([{ id: 'c', title: '来週の予定', targetAt: new Date(2027, 0, 4, 10, 0, 0).getTime() }]);
+    render(<App />);
+    expect(screen.getByText('今週期限: 0件')).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
   it('色ラベル別の項目数を常時表示する', () => {
     const now = Date.now();
     const full = (id: string, title: string, color: string) => ({
