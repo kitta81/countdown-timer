@@ -163,11 +163,21 @@ export function nextCountdownId(items: Countdown[], now: number): string | null 
   return next?.id ?? null;
 }
 
-// 終了済み項目が全体に占める割合（%）。四捨五入した整数で、全0件は0。
+// 件数が全体に占める割合（%）。四捨五入した整数で、全0件は0。
 // 件数は呼び出し側で計算済みのものを渡す（毎秒の再描画で二重に数えないため）。
-export function finishedCountdownPercent(finishedCount: number, totalCount: number): number {
+function calculatePercent(count: number, totalCount: number): number {
   if (totalCount === 0) return 0;
-  return Math.round((finishedCount / totalCount) * 100);
+  return Math.round((count / totalCount) * 100);
+}
+
+// 終了済み項目が全体に占める割合（%）。
+export function finishedCountdownPercent(finishedCount: number, totalCount: number): number {
+  return calculatePercent(finishedCount, totalCount);
+}
+
+// ピン留め項目が全体に占める割合（%）。
+export function pinnedCountdownPercent(pinnedCount: number, totalCount: number): number {
+  return calculatePercent(pinnedCount, totalCount);
 }
 
 // ピン留め項目の数を数える。

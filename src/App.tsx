@@ -27,6 +27,7 @@ import {
   filterCountdowns,
   filterPinnedCountdowns,
   finishedCountdownPercent,
+  pinnedCountdownPercent,
   nextCountdownId,
   removeCountdown,
   removeFinishedCountdowns,
@@ -140,7 +141,8 @@ export default function App() {
                 {finishedCountdownPercent(finishedCount, items.length)}%）
               </Text>
               <Text size="sm" c="dimmed">
-                ピン留め: {pinnedCount}件
+                ピン留め: {pinnedCount}件（全{items.length}件・
+                {pinnedCountdownPercent(pinnedCount, items.length)}%）
               </Text>
               <Text size="sm" c="dimmed">
                 今週期限: {dueThisWeekCount}件

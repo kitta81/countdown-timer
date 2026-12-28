@@ -12,6 +12,7 @@ import {
   duplicateCountdown,
   filterCountdowns,
   finishedCountdownPercent,
+  pinnedCountdownPercent,
   filterPinnedCountdowns,
   formatCopyText,
   formatRemaining,
@@ -373,6 +374,17 @@ describe('finishedCountdownPercent', () => {
   });
 });
 
+describe('pinnedCountdownPercent', () => {
+  it('ピン留め項目の割合を四捨五入した整数%で返す', () => {
+    expect(pinnedCountdownPercent(2, 3)).toBe(67);
+    expect(pinnedCountdownPercent(1, 1)).toBe(100);
+  });
+  it('ピン留めがなければ0、全0件でも0を返す', () => {
+    expect(pinnedCountdownPercent(0, 1)).toBe(0);
+    expect(pinnedCountdownPercent(0, 0)).toBe(0);
+  });
+});
+
 describe('countPinnedCountdowns', () => {
   it('ピン留め項目だけを数える', () => {
     const items = [item('1', 1000, 'a', '', true), item('2', 2000), item('3', 3000, 'c', '', true)];
@@ -481,7 +493,9 @@ describe('countDueThisYearCountdowns', () => {
   });
   it('今年期限がなければ0、空配列でも0を返す', () => {
     const now = new Date(2026, 5, 15).getTime();
-    expect(countDueThisYearCountdowns([item('next', new Date(2027, 0, 15).getTime())], now)).toBe(0);
+    expect(countDueThisYearCountdowns([item('next', new Date(2027, 0, 15).getTime())], now)).toBe(
+      0,
+    );
     expect(countDueThisYearCountdowns([], now)).toBe(0);
   });
 });
@@ -491,9 +505,9 @@ describe('averageRemainingDays', () => {
   it('未終了項目の残り日数（実時間差の日換算）の平均を返す', () => {
     const now = new Date(2026, 11, 27, 12, 0, 0).getTime();
     expect(averageRemainingDays([item('a', now + DAY), item('b', now + 3 * DAY)], now)).toBe(2);
-    expect(
-      averageRemainingDays([item('a', now + DAY / 2), item('b', now + 1.5 * DAY)], now),
-    ).toBe(1);
+    expect(averageRemainingDays([item('a', now + DAY / 2), item('b', now + 1.5 * DAY)], now)).toBe(
+      1,
+    );
   });
   it('終了済み・期限ちょうどは含めず、未終了がなければnullを返す', () => {
     const now = new Date(2026, 11, 27, 12, 0, 0).getTime();
@@ -531,7 +545,9 @@ describe('countDueThisWeekCountdowns', () => {
   });
   it('今週期限がなければ0、空配列でも0を返す', () => {
     const now = new Date(2026, 11, 30).getTime();
-    expect(countDueThisWeekCountdowns([item('next', new Date(2027, 0, 10).getTime())], now)).toBe(0);
+    expect(countDueThisWeekCountdowns([item('next', new Date(2027, 0, 10).getTime())], now)).toBe(
+      0,
+    );
     expect(countDueThisWeekCountdowns([], now)).toBe(0);
   });
 });
