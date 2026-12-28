@@ -485,6 +485,25 @@ describe('App', () => {
     vi.useRealTimers();
   });
 
+  it('未終了項目の平均残り日数を常時表示する', () => {
+    vi.useFakeTimers();
+    const base = new Date(2026, 11, 15, 12, 0, 0);
+    vi.setSystemTime(base);
+    const DAY = 86400000;
+    seed([
+      { id: 'a', title: '明日', targetAt: base.getTime() + DAY },
+      { id: 'b', title: '明後日', targetAt: base.getTime() + 2 * DAY },
+      { id: 'c', title: '過ぎた予定', targetAt: base.getTime() - DAY },
+    ]);
+    const { unmount } = render(<App />);
+    expect(screen.getByText('平均残り: 1.5日')).toBeInTheDocument();
+    unmount();
+    seed([{ id: 'c', title: '過ぎた予定', targetAt: base.getTime() - DAY }]);
+    render(<App />);
+    expect(screen.getByText('平均残り: -')).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
   it('色ラベル別の項目数を常時表示する', () => {
     const now = Date.now();
     const full = (id: string, title: string, color: string) => ({
