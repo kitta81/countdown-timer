@@ -228,3 +228,13 @@ export function countDueThisYearCountdowns(items: Countdown[], now: number): num
     0,
   );
 }
+
+// 未終了項目（期限ちょうど・超過を除く）の平均残り日数。
+// 各項目の残りは実時間差を日換算した値（切り上げしない）で平均し、
+// 未終了項目がなければ null を返す。
+export function averageRemainingDays(items: Countdown[], now: number): number | null {
+  const remaining = items.filter((item) => item.targetAt > now);
+  if (remaining.length === 0) return null;
+  const totalDays = remaining.reduce((sum, item) => sum + (item.targetAt - now) / DAY_MS, 0);
+  return totalDays / remaining.length;
+}
