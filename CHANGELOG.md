@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.15.0...countdown-timer-v0.16.0) (2026-12-28)
+
+
+### 新機能
+
+* ピン留め項目の割合表示を追加 ([#68](https://github.com/kitta81/countdown-timer/issues/68)) ([ba15d9a](https://github.com/kitta81/countdown-timer/commit/ba15d9a999d73c51fd857cf72ae54894c6966db3))
+
 ## [0.15.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.14.0...countdown-timer-v0.15.0) (2026-12-28)
 
 
