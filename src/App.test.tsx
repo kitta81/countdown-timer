@@ -468,6 +468,23 @@ describe('App', () => {
     vi.useRealTimers();
   });
 
+  it('期限が今年の項目数を常時表示する', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 15));
+    seed([
+      { id: 'a', title: '今年の予定', targetAt: new Date(2026, 0, 10).getTime() },
+      { id: 'b', title: '今年の予定2', targetAt: new Date(2026, 11, 20).getTime() },
+      { id: 'c', title: '来年の予定', targetAt: new Date(2027, 0, 15).getTime() },
+    ]);
+    const { unmount } = render(<App />);
+    expect(screen.getByText('今年期限: 2件')).toBeInTheDocument();
+    unmount();
+    seed([{ id: 'c', title: '来年の予定', targetAt: new Date(2027, 0, 15).getTime() }]);
+    render(<App />);
+    expect(screen.getByText('今年期限: 0件')).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
   it('色ラベル別の項目数を常時表示する', () => {
     const now = Date.now();
     const full = (id: string, title: string, color: string) => ({

@@ -4,6 +4,7 @@ import {
   countCountdownsByColor,
   countDueNextMonthCountdowns,
   countDueThisMonthCountdowns,
+  countDueThisYearCountdowns,
   countFinishedCountdowns,
   countPinnedCountdowns,
   duplicateCountdown,
@@ -462,5 +463,23 @@ describe('countDueNextMonthCountdowns', () => {
       0,
     );
     expect(countDueNextMonthCountdowns([], now)).toBe(0);
+  });
+});
+
+describe('countDueThisYearCountdowns', () => {
+  it('今年の年初・年末を数え、前年・翌年は数えない', () => {
+    const now = new Date(2026, 11, 27, 12, 0, 0).getTime();
+    const items = [
+      item('year-start', new Date(2026, 0, 1, 0, 0, 0).getTime()),
+      item('year-end', new Date(2026, 11, 31, 23, 59, 59).getTime()),
+      item('prev-year', new Date(2025, 11, 31, 23, 59, 59).getTime()),
+      item('next-year', new Date(2027, 0, 1, 0, 0, 0).getTime()),
+    ];
+    expect(countDueThisYearCountdowns(items, now)).toBe(2);
+  });
+  it('今年期限がなければ0、空配列でも0を返す', () => {
+    const now = new Date(2026, 5, 15).getTime();
+    expect(countDueThisYearCountdowns([item('next', new Date(2027, 0, 15).getTime())], now)).toBe(0);
+    expect(countDueThisYearCountdowns([], now)).toBe(0);
   });
 });
