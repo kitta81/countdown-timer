@@ -18,6 +18,7 @@ import {
   countCountdownsByColor,
   countDueNextMonthCountdowns,
   countDueThisMonthCountdowns,
+  countDueThisYearCountdowns,
   countFinishedCountdowns,
   countPinnedCountdowns,
   duplicateCountdown,
@@ -80,6 +81,7 @@ export default function App() {
   const pinnedCount = countPinnedCountdowns(items);
   const dueThisMonthCount = countDueThisMonthCountdowns(items, now);
   const dueNextMonthCount = countDueNextMonthCountdowns(items, now);
+  const dueThisYearCount = countDueThisYearCountdowns(items, now);
   const colorCounts = countCountdownsByColor(items);
   const nextId = nextCountdownId(items, now);
   const searched = filterCountdowns(items, searchQuery);
@@ -141,6 +143,9 @@ export default function App() {
               </Text>
               <Text size="sm" c="dimmed">
                 来月期限: {dueNextMonthCount}件
+              </Text>
+              <Text size="sm" c="dimmed">
+                今年期限: {dueThisYearCount}件
               </Text>
               <Text size="sm" c="dimmed">
                 色ラベル別: {colorCounts.map((c) => `${c.label}${c.count}件`).join('・')}
