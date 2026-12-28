@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.15.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.14.0...countdown-timer-v0.15.0) (2026-12-28)
+
+
+### 新機能
+
+* 期限が今年の項目数を表示する ([#61](https://github.com/kitta81/countdown-timer/issues/61)) ([d9ae4f4](https://github.com/kitta81/countdown-timer/commit/d9ae4f4e95185835d930a47b796537d32d86ac5e))
+* 期限が今週の項目数を表示する ([#66](https://github.com/kitta81/countdown-timer/issues/66)) ([51af4b4](https://github.com/kitta81/countdown-timer/commit/51af4b40676bf27f6baf0d697e2d0cd48df6c065))
+* 未終了項目の平均残り日数を表示する ([#64](https://github.com/kitta81/countdown-timer/issues/64)) ([69b2033](https://github.com/kitta81/countdown-timer/commit/69b20334aa272b6098f96e14d6aaaad1b36256df))
+
 ## [0.14.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.13.0...countdown-timer-v0.14.0) (2026-12-27)
 
 
