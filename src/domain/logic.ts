@@ -216,3 +216,13 @@ export function countCountdownsByColor(
     count: items.filter((item) => item.color === value).length,
   }));
 }
+
+// 期限が現在時刻と同じ年（ローカル時刻）にある項目数を数える。
+// 終了済みかどうかは問わず、今年中の期限はすべて数える。
+export function countDueThisYearCountdowns(items: Countdown[], now: number): number {
+  const currentYear = new Date(now).getFullYear();
+  return items.reduce(
+    (count, item) => (new Date(item.targetAt).getFullYear() === currentYear ? count + 1 : count),
+    0,
+  );
+}
