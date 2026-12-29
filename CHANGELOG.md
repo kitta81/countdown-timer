@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.16.0...countdown-timer-v0.17.0) (2026-12-29)
+
+
+### 新機能
+
+* 色ラベル別の割合と来年期限の項目数を表示する ([#71](https://github.com/kitta81/countdown-timer/issues/71)) ([afe4da8](https://github.com/kitta81/countdown-timer/commit/afe4da89befb093fe0d1128c9e00732efa15df90))
+
 ## [0.16.0](https://github.com/kitta81/countdown-timer/compare/countdown-timer-v0.15.0...countdown-timer-v0.16.0) (2026-12-28)
 
 
