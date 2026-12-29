@@ -522,7 +522,25 @@ describe('App', () => {
     vi.useRealTimers();
   });
 
-  it('色ラベル別の項目数を常時表示する', () => {
+  it('期限が来年の項目数を常時表示する', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 15));
+    seed([
+      { id: 'a', title: '今年の予定', targetAt: new Date(2026, 11, 20).getTime() },
+      { id: 'b', title: '来年の予定', targetAt: new Date(2027, 0, 15).getTime() },
+      { id: 'c', title: '来年の予定2', targetAt: new Date(2027, 11, 31).getTime() },
+      { id: 'd', title: '再来年の予定', targetAt: new Date(2028, 0, 1).getTime() },
+    ]);
+    const { unmount } = render(<App />);
+    expect(screen.getByText('来年期限: 2件')).toBeInTheDocument();
+    unmount();
+    seed([{ id: 'a', title: '今年の予定', targetAt: new Date(2026, 11, 20).getTime() }]);
+    render(<App />);
+    expect(screen.getByText('来年期限: 0件')).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it('色ラベル別の項目数と割合を常時表示する', () => {
     const now = Date.now();
     const full = (id: string, title: string, color: string) => ({
       id,
@@ -541,13 +559,17 @@ describe('App', () => {
     );
     const { unmount } = render(<App />);
     expect(
-      screen.getByText('色ラベル別: なし1件・青2件・緑0件・黄0件・赤0件・紫0件'),
+      screen.getByText(
+        '色ラベル別: なし1件（33%）・青2件（67%）・緑0件（0%）・黄0件（0%）・赤0件（0%）・紫0件（0%）',
+      ),
     ).toBeInTheDocument();
     unmount();
     seed([{ id: 'a', title: '発売日', targetAt: now + 86400000 }]);
     render(<App />);
     expect(
-      screen.getByText('色ラベル別: なし1件・青0件・緑0件・黄0件・赤0件・紫0件'),
+      screen.getByText(
+        '色ラベル別: なし1件（100%）・青0件（0%）・緑0件（0%）・黄0件（0%）・赤0件（0%）・紫0件（0%）',
+      ),
     ).toBeInTheDocument();
   });
 });

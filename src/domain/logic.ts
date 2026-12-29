@@ -216,15 +216,15 @@ export function countDueNextMonthCountdowns(items: Countdown[], now: number): nu
   );
 }
 
-// 色ラベル別の項目数を、色ラベルの定義順（なし含む全色）で返す。
+// 色ラベル別の項目数と全体に占める割合（四捨五入した整数%、全0件は0%）を、
+// 色ラベルの定義順（なし含む全色）で返す。
 export function countCountdownsByColor(
   items: Countdown[],
-): { value: CountdownColor; label: string; count: number }[] {
-  return COUNTDOWN_COLORS.map(({ value, label }) => ({
-    value,
-    label,
-    count: items.filter((item) => item.color === value).length,
-  }));
+): { value: CountdownColor; label: string; count: number; percent: number }[] {
+  return COUNTDOWN_COLORS.map(({ value, label }) => {
+    const count = items.filter((item) => item.color === value).length;
+    return { value, label, count, percent: calculatePercent(count, items.length) };
+  });
 }
 
 // 期限が現在時刻と同じ年（ローカル時刻）にある項目数を数える。
@@ -233,6 +233,18 @@ export function countDueThisYearCountdowns(items: Countdown[], now: number): num
   const currentYear = new Date(now).getFullYear();
   const startMs = new Date(currentYear, 0, 1).getTime();
   const endMs = new Date(currentYear + 1, 0, 1).getTime();
+  return items.reduce(
+    (count, item) => (item.targetAt >= startMs && item.targetAt < endMs ? count + 1 : count),
+    0,
+  );
+}
+
+// 期限が現在時刻の翌年（ローカル時刻）にある項目数を数える。
+// 終了済みかどうかは問わず、来年中の期限はすべて数える。
+export function countDueNextYearCountdowns(items: Countdown[], now: number): number {
+  const nextYear = new Date(now).getFullYear() + 1;
+  const startMs = new Date(nextYear, 0, 1).getTime();
+  const endMs = new Date(nextYear + 1, 0, 1).getTime();
   return items.reduce(
     (count, item) => (item.targetAt >= startMs && item.targetAt < endMs ? count + 1 : count),
     0,

@@ -18,6 +18,7 @@ import {
   averageRemainingDays,
   countCountdownsByColor,
   countDueNextMonthCountdowns,
+  countDueNextYearCountdowns,
   countDueThisMonthCountdowns,
   countDueThisWeekCountdowns,
   countDueThisYearCountdowns,
@@ -86,6 +87,7 @@ export default function App() {
   const dueThisWeekCount = countDueThisWeekCountdowns(items, now);
   const dueNextMonthCount = countDueNextMonthCountdowns(items, now);
   const dueThisYearCount = countDueThisYearCountdowns(items, now);
+  const dueNextYearCount = countDueNextYearCountdowns(items, now);
   const averageRemaining = averageRemainingDays(items, now);
   const colorCounts = countCountdownsByColor(items);
   const nextId = nextCountdownId(items, now);
@@ -157,11 +159,15 @@ export default function App() {
                 今年期限: {dueThisYearCount}件
               </Text>
               <Text size="sm" c="dimmed">
+                来年期限: {dueNextYearCount}件
+              </Text>
+              <Text size="sm" c="dimmed">
                 平均残り:{' '}
                 {averageRemaining === null ? '-' : `${Number(averageRemaining.toFixed(1))}日`}
               </Text>
               <Text size="sm" c="dimmed">
-                色ラベル別: {colorCounts.map((c) => `${c.label}${c.count}件`).join('・')}
+                色ラベル別:{' '}
+                {colorCounts.map((c) => `${c.label}${c.count}件（${c.percent}%）`).join('・')}
               </Text>
             </Stack>
             <Button
