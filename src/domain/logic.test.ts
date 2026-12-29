@@ -4,6 +4,7 @@ import {
   averageRemainingDays,
   countCountdownsByColor,
   countDueNextMonthCountdowns,
+  countDueNextYearCountdowns,
   countDueThisMonthCountdowns,
   countDueThisWeekCountdowns,
   countDueThisYearCountdowns,
@@ -444,17 +445,27 @@ describe('countCountdownsByColor', () => {
     ];
     const counts = countCountdownsByColor(items);
     expect(counts).toEqual([
-      { value: 'none', label: 'なし', count: 1 },
-      { value: 'blue', label: '青', count: 2 },
-      { value: 'green', label: '緑', count: 0 },
-      { value: 'yellow', label: '黄', count: 0 },
-      { value: 'red', label: '赤', count: 1 },
-      { value: 'violet', label: '紫', count: 0 },
+      { value: 'none', label: 'なし', count: 1, percent: 25 },
+      { value: 'blue', label: '青', count: 2, percent: 50 },
+      { value: 'green', label: '緑', count: 0, percent: 0 },
+      { value: 'yellow', label: '黄', count: 0, percent: 0 },
+      { value: 'red', label: '赤', count: 1, percent: 25 },
+      { value: 'violet', label: '紫', count: 0, percent: 0 },
     ]);
     expect(counts.reduce((sum, c) => sum + c.count, 0)).toBe(items.length);
   });
-  it('空配列では全色0件を返す', () => {
-    expect(countCountdownsByColor([]).every((c) => c.count === 0)).toBe(true);
+  it('割合は四捨五入した整数%で返す', () => {
+    const items = [
+      item('1', 1000, 'a', '', false, 'blue'),
+      item('2', 2000, 'b', '', false, 'none'),
+      item('3', 3000, 'c', '', false, 'blue'),
+    ];
+    const counts = countCountdownsByColor(items);
+    expect(counts.find((c) => c.value === 'blue')?.percent).toBe(67);
+    expect(counts.find((c) => c.value === 'none')?.percent).toBe(33);
+  });
+  it('空配列では全色0件・0%を返す', () => {
+    expect(countCountdownsByColor([]).every((c) => c.count === 0 && c.percent === 0)).toBe(true);
     expect(countCountdownsByColor([])).toHaveLength(6);
   });
 });
@@ -497,6 +508,26 @@ describe('countDueThisYearCountdowns', () => {
       0,
     );
     expect(countDueThisYearCountdowns([], now)).toBe(0);
+  });
+});
+
+describe('countDueNextYearCountdowns', () => {
+  it('来年の年初・年末を数え、今年・再来年は数えない', () => {
+    const now = new Date(2026, 11, 27, 12, 0, 0).getTime();
+    const items = [
+      item('this-year-end', new Date(2026, 11, 31, 23, 59, 59).getTime()),
+      item('next-year-start', new Date(2027, 0, 1, 0, 0, 0).getTime()),
+      item('next-year-end', new Date(2027, 11, 31, 23, 59, 59).getTime()),
+      item('year-after', new Date(2028, 0, 1, 0, 0, 0).getTime()),
+    ];
+    expect(countDueNextYearCountdowns(items, now)).toBe(2);
+  });
+  it('来年期限がなければ0、空配列でも0を返す', () => {
+    const now = new Date(2026, 5, 15).getTime();
+    expect(countDueNextYearCountdowns([item('this', new Date(2026, 11, 31).getTime())], now)).toBe(
+      0,
+    );
+    expect(countDueNextYearCountdowns([], now)).toBe(0);
   });
 });
 
